@@ -1833,6 +1833,7 @@ function placeErosions(player_color)  -- 2 эрозии: 1-я ищет мест�
 		broadcastToAll("Тайлы эрозии не найдены, выложите их вручную", {1, 0.3, 0.3})
 		return
 	end
+	local severe = getObjectFromGUID("c9adc5").getVar("index") <= 7  -- температура -4 и выше (index 20 = -30, шаг 2 градуса): усиленная эрозия
 	local taken, placed = {}, {}
 	for i, tile in ipairs(erosions) do
 		local step = (i == 1) and 1 or -1
@@ -1842,24 +1843,36 @@ function placeErosions(player_color)  -- 2 эрозии: 1-я ищет мест�
 			if not taken[n] and not hexOccupied(n) then
 				taken[n] = true
 				local p = hexGrid(n)
-				tile.setRotation({0, 270, 0})
+				tile.setRotation({0, 270, severe and 180 or 0})  -- обратная сторона тайла - усиленная эрозия
 				tile.setPosition({p[1], 2, p[3]})
 				table.insert(placed, hexName(n))
 				break
 			end
 		end
 	end
-	printToAll(playerName(player_color) .." открывает тайл «Эрозия»: эрозии выложены на ".. table.concat(placed, " и "), {1, 0.6, 0.2})
+	printToAll(playerName(player_color) .." открывает тайл «Эрозия»: ".. (severe and "усиленные" or "обычные") .." эрозии выложены на ".. table.concat(placed, " и "), {1, 0.6, 0.2})
+end
+function hazardProtected(tile)  -- на буре лежит маркер игрока: защищена картой, не убирать
+	local p = tile.getPosition()
+	for _, hit in ipairs(Physics.cast({origin = {p.x, p.y + 5, p.z}, direction = {0, -1, 0}, max_distance = 5, type = 1})) do
+		if hit.hit_object ~= tile and not hit.hit_object.getLock() then return true end
+	end
+	return false
 end
 function removeDustStorms(player_color)  -- убрать все пылевые бури с поля, взявшему тайл +1 РТ
-	local removed = 0
+	local removed, kept = 0, 0
 	for _, o in ipairs(getObjects()) do
 		if o.getName() == "Пылевая буря" and onBoard(o) then
-			o.destruct()
-			removed = removed + 1
+			if hazardProtected(o) then
+				kept = kept + 1
+			else
+				o.destruct()
+				removed = removed + 1
+			end
 		end
 	end
 	local msg = playerName(player_color) .." открывает тайл «Пылевые бури»: убрано пылевых бурь - ".. removed
+	if kept > 0 then msg = msg ..", оставлено защищенных (с маркером) - ".. kept end
 	local resList = PLData.resLists[player_color] and getObjectFromGUID(PLData.resLists[player_color])
 	if resList then
 		resList.setVar("RT", resList.getVar("RT") + 1)

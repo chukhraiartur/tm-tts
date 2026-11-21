@@ -9,7 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Ares ocean stack automation.** Picking up the «Эрозия» tile places both erosion tiles on Mars: a random space, or if
   it is taken, the next free one left to right and top to bottom for the first erosion, right to left and bottom to
-  top for the second. Picking up the «Пылевые бури» tile removes all dust storms from Mars and gives the player 1 TR.
+  top for the second. If the temperature is already -4 °C or higher, the erosions are placed on their severe
+  side. Picking up the «Пылевые бури» tile removes all dust storms from Mars except those with a player marker on top
+  (protected by a card) and gives the player 1 TR.
   Both are logged in chat, and the special tile is removed after use.
 - **Random expansions** (new setup option «РАНДОМ ДОПОВ»). Turning it on rolls Corporate Era, Venus, Colonies, Turmoil,
   Pathfinders and Ares independently (50% each, like a die roll: any combination is possible). If Venus is rolled,
