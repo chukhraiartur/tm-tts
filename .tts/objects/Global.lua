@@ -1788,6 +1788,88 @@ function hexGrid(num)
 	end
 	return pos[num]
 end
+ARES_EROSION_TRIGGER = "437195"  -- спецтайл "Эрозия" в стопке океанов (перед 3-м океаном)
+ARES_DUST_TRIGGER = "a21615"  -- спецтайл "Пылевые бури" в стопке океанов (перед 6-м океаном)
+aresDone = {}
+function onObjectPickUp(player_color, obj)  -- игрок взял спецтайл Ареса из стопки океанов
+	if not configs or not configs.ares then return end
+	local guid = obj.getGUID()
+	if (guid ~= ARES_EROSION_TRIGGER and guid ~= ARES_DUST_TRIGGER) or aresDone[guid] then return end
+	aresDone[guid] = true
+	if guid == ARES_EROSION_TRIGGER then
+		placeErosions(player_color)
+	else
+		removeDustStorms(player_color)
+	end
+	Wait.time(function() if obj and not obj.isDestroyed() then obj.destruct() end end, 1)  -- спецтайл отработал
+end
+function onBoard(obj)  -- объект лежит на поле Марса
+	local p = obj.getPosition()
+	return Vector(p.x, 0, p.z):distance(Vector(0.27, 0, 0.67)) < 11.5
+end
+function hexOccupied(num)  -- на клетке есть тайл или маркер (незакрепленный объект)
+	local p = hexGrid(num)
+	for _, hit in ipairs(Physics.cast({origin = {p[1], 6, p[3]}, direction = {0, -1, 0}, max_distance = 10, type = 1})) do
+		if not hit.hit_object.getLock() then return true end
+	end
+	return false
+end
+function hexName(num)  -- "ряд R, клетка C" для чата
+	local rows = {5, 6, 7, 8, 9, 8, 7, 6, 5}
+	for r, len in ipairs(rows) do
+		if num <= len then return "ряд ".. r ..", клетка ".. num end
+		num = num - len
+	end
+	return "?"
+end
+function placeErosions(player_color)  -- 2 эрозии: 1-я ищет место слева направо сверху вниз, 2-я справа налево снизу вверх
+	local erosions = {}
+	for _, o in ipairs(getObjects()) do
+		if o.getName() == "Эрозия" and o.getGUID() ~= ARES_EROSION_TRIGGER and not onBoard(o) and #erosions < 2 then
+			table.insert(erosions, o)
+		end
+	end
+	if #erosions == 0 then
+		broadcastToAll("Тайлы эрозии не найдены, выложите их вручную", {1, 0.3, 0.3})
+		return
+	end
+	local taken, placed = {}, {}
+	for i, tile in ipairs(erosions) do
+		local step = (i == 1) and 1 or -1
+		local start = math.random(61)
+		for k = 0, 60 do
+			local n = (start - 1 + step*k) % 61 + 1  -- обход по кругу в своем направлении
+			if not taken[n] and not hexOccupied(n) then
+				taken[n] = true
+				local p = hexGrid(n)
+				tile.setRotation({0, 270, 0})
+				tile.setPosition({p[1], 2, p[3]})
+				table.insert(placed, hexName(n))
+				break
+			end
+		end
+	end
+	printToAll(playerName(player_color) .." открывает тайл «Эрозия»: эрозии выложены на ".. table.concat(placed, " и "), {1, 0.6, 0.2})
+end
+function removeDustStorms(player_color)  -- убрать все пылевые бури с поля, взявшему тайл +1 РТ
+	local removed = 0
+	for _, o in ipairs(getObjects()) do
+		if o.getName() == "Пылевая буря" and onBoard(o) then
+			o.destruct()
+			removed = removed + 1
+		end
+	end
+	local msg = playerName(player_color) .." открывает тайл «Пылевые бури»: убрано пылевых бурь - ".. removed
+	local resList = PLData.resLists[player_color] and getObjectFromGUID(PLData.resLists[player_color])
+	if resList then
+		resList.setVar("RT", resList.getVar("RT") + 1)
+		resList.call("RTupd")
+		msg = msg ..", ".. playerName(player_color) .." получает 1 РТ"
+	else
+		msg = msg ..", РТ не начислен (тайл взял не игрок за столом)"
+	end
+	printToAll(msg, {1, 0.6, 0.2})
+end
 function GOG(guid)  -- getObjectFromGUID()-
 	return getObjectFromGUID(guid)
 end

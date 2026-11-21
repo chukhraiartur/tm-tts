@@ -8,6 +8,8 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Added:** Ares erosion and dust storm tiles from the ocean stack now act by themselves: erosions are placed, dust
+  storms are removed with +1 TR, all logged in chat.
 - **Fixed:** Ares erosion and dust storm tiles in the ocean stack always come before the 3rd and 6th oceans.
 - **Fixed:** Ares starting dust storms never land on the same space.
 - **Fixed:** Pathfinders cards that need Turmoil, Colonies or Venus stay out of the game when that expansion is off.
