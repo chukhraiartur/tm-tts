@@ -8,6 +8,7 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Fixed:** Ares erosion and dust storm tiles in the ocean stack always come before the 3rd and 6th oceans.
 - **Fixed:** Ares starting dust storms never land on the same space.
 - **Fixed:** Pathfinders cards that need Turmoil, Colonies or Venus stay out of the game when that expansion is off.
 - **Changed:** the «ПЕРЕРАСЧЕТ РТ» option is always on and can't be turned off.

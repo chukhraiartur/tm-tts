@@ -1002,14 +1002,20 @@ function addTiles()  -- добавление специальных тайлов
 		end
 		objs.aresTiles.destruct()
 		
+		-- стопка на мешке океанов, сверху вниз: океан, океан, ЭРОЗИЯ, океан, океан, океан, ПЫЛЕВЫЕ БУРИ (дальше океаны из мешка),
+		-- то есть эрозия перед 3-м океаном, пылевые бури перед 6-м
 		oceansTilesBag = getObjectFromGUID("d6af9e")
-		takeName(DLCBoxCard.ares.guid, {name = 'Пылевые бури'}).setPosition(oceansTilesBag.getPosition() + Vector(0, 0.2, 0))
-		oceansTilesBag.takeObject({position = oceansTilesBag.getPosition() + Vector(0, 0.4, 0)})
-		oceansTilesBag.takeObject({position = oceansTilesBag.getPosition() + Vector(0, 0.6, 0)})
-		oceansTilesBag.takeObject({position = oceansTilesBag.getPosition() + Vector(0, 0.8, 0)})
-		takeName(DLCBoxCard.ares.guid, {name = 'Эрозия'}).setPosition(oceansTilesBag.getPosition() + Vector(0, 1.0, 0))
-		oceansTilesBag.takeObject({position = oceansTilesBag.getPosition() + Vector(0, 1.2, 0)})
-		oceansTilesBag.takeObject({position = oceansTilesBag.getPosition() + Vector(0, 1.4, 0)})
+		local oceanStack = {"Пылевые бури", "Океан", "Океан", "Океан", "Эрозия", "Океан", "Океан"}  -- снизу вверх
+		for k, kind in ipairs(oceanStack) do
+			Wait.time(function()  -- по одному тайлу: каждый успевает лечь на предыдущий, порядок не перемешивается
+				local pos = oceansTilesBag.getPosition() + Vector(0, 0.5 + k*0.5, 0)
+				if kind == "Океан" then
+					oceansTilesBag.takeObject({position = pos, smooth = false})
+				else
+					takeName(DLCBoxCard.ares.guid, {name = kind}).setPosition(pos)
+				end
+			end, k*0.5)
+		end
 	end
 	
 	if configs.underworld then
