@@ -71,6 +71,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Special city tiles not counted as cities.** With Ares on, the regular special tiles (including the Capital marked
+  «Город») are replaced by Ares tiles without that description, so the city counters and `!поле` ignored them. The
+  Ares Capital, Ocean City (Ares) and Red City (Pathfinders) now get the «Город» description when they leave their
+  bag, and on load if they are already on the table (`CITY_TILES` in Global).
 - **Ares special tiles in the ocean stack out of order.** The stack on the ocean bag must give the erosion tile before the
   3rd ocean and the dust storm removal tile before the 6th. The two special tiles were placed instantly while the oceans
   flew out of the bag with an animation, 0.2 units apart, so the stack ended up in landing order. Tiles are now placed one

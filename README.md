@@ -8,6 +8,7 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Fixed:** the Ares Capital, Ocean City and Pathfinders Red City count as cities.
 - **Added:** Ares erosion and dust storm tiles from the ocean stack now act by themselves: erosions are placed, dust
   storms are removed with +1 TR, all logged in chat.
 - **Fixed:** Ares erosion and dust storm tiles in the ocean stack always come before the 3rd and 6th oceans.

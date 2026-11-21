@@ -1788,6 +1788,19 @@ function hexGrid(num)
 	end
 	return pos[num]
 end
+CITY_TILES = {  -- спецтайлы-города дополнений: счетчики городов и подсчет !поле узнают город по описанию "Город"
+	["6078ad"] = true,  -- Столица (Арес)
+	["4339b3"] = true,  -- Оушен Сити (Арес)
+	["fcf039"] = true,  -- Красный город (Первооткрыватели)
+}
+function markCityTile(obj)
+	if obj and CITY_TILES[obj.getGUID()] and obj.getDescription() ~= "Город" then
+		obj.setDescription("Город")
+	end
+end
+function onObjectLeaveContainer(container, obj)  -- тайл достали из мешка
+	markCityTile(obj)
+end
 ARES_EROSION_TRIGGER = "437195"  -- спецтайл "Эрозия" в стопке океанов (перед 3-м океаном)
 ARES_DUST_TRIGGER = "a21615"  -- спецтайл "Пылевые бури" в стопке океанов (перед 6-м океаном)
 aresDone = {}
@@ -1992,6 +2005,7 @@ function onSave()  -- система сохранения
 	return JSON.encode(state)
 end
 function onLoad(saved_data)  -- система загрузки и блокировка объектов
+	for guid in pairs(CITY_TILES) do markCityTile(getObjectFromGUID(guid)) end  -- города, уже лежащие на столе
 	if not (saved_data == nil or saved_data == "[]" or saved_data == "") then
 		saved_data = JSON.decode(saved_data)
 
