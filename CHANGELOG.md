@@ -71,6 +71,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Ares ocean stack still out of order, special tiles deleted.** The oceans dropped onto the ocean bag were taken back
+  into it, so the two special tiles ended up on top. While the stack is built, the ocean bag now accepts nothing, and
+  it never accepts the Ares special tiles. The special tiles are no longer deleted after use: they stay where the
+  player put them, and a «already used» mark (kept in the save) stops them from firing twice.
 - **Project deck running out.** Dealing failed when the deck had 0 or 1 card left, and a discard pile that was a single card
   was never reshuffled. Cards are now dealt one at a time (4 per player each generation, the Venus 8% bonus): before
   each card the deck is checked, and an empty deck is replaced by the discard pile, turned face down and shuffled, in

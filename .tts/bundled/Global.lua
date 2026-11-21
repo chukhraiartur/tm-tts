@@ -1006,6 +1006,8 @@ function addTiles()  -- добавление специальных тайлов
 		-- то есть эрозия перед 3-м океаном, пылевые бури перед 6-м
 		oceansTilesBag = getObjectFromGUID("d6af9e")
 		local oceanStack = {"Пылевые бури", "Океан", "Океан", "Океан", "Эрозия", "Океан", "Океан"}  -- снизу вверх
+		oceanStackBuilding = true  -- пока стопка строится, мешок не забирает падающие на него океаны обратно
+		Wait.time(function() oceanStackBuilding = false end, #oceanStack*0.5 + 3)
 		for k, kind in ipairs(oceanStack) do
 			Wait.time(function()  -- по одному тайлу: каждый успевает лечь на предыдущий, порядок не перемешивается
 				local pos = oceansTilesBag.getPosition() + Vector(0, 0.5 + k*0.5, 0)
@@ -1855,6 +1857,10 @@ function onObjectLeaveContainer(container, obj)  -- предмет достал�
 end
 INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
 function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
+	if container.getGUID() == "d6af9e" then  -- мешок океанов: не во время сборки стопки и не спецтайлы Ареса
+		local guid = obj.getGUID()
+		return not oceanStackBuilding and guid ~= ARES_EROSION_TRIGGER and guid ~= ARES_DUST_TRIGGER
+	end
 	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
 	local template = (container.getData().ContainedObjects or {})[1]
 	if template and obj.getData().Name == template.Name and obj.getDescription() == (template.Description or "") then
@@ -1877,7 +1883,6 @@ function onObjectPickUp(player_color, obj)  -- игрок взял спецта�
 	else
 		removeDustStorms(player_color)
 	end
-	Wait.time(function() if obj and not obj.isDestroyed() then obj.destruct() end end, 1)  -- спецтайл отработал
 end
 function onBoard(obj)  -- объект лежит на поле Марса
 	local p = obj.getPosition()
@@ -2057,6 +2062,7 @@ function onSave()  -- система сохранения
 	state.configs = configs
 	state.playersTurns = playersTurns
 	state.STEP = STEP
+	state.aresDone = aresDone  -- уже сработавшие спецтайлы Ареса
 	
 	if objs then
 		local objs2 = {}
@@ -2083,6 +2089,7 @@ function onLoad(saved_data)  -- система загрузки и блокир�
 		generation = saved_data.generation
 		configs = saved_data.configs
 		playersTurns = saved_data.playersTurns
+		aresDone = saved_data.aresDone or {}
 		
 		if saved_data.objs then
 			local objs2 = saved_data.objs
