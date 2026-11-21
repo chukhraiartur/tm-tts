@@ -179,14 +179,8 @@ function raiseVenus(player_color)  -- +2% Венеры от игрока: РТ �
 	addRT(player_color)
 
 	if index == VENUS_CARD_INDEX then  -- 8%: карта проекта
-		for _, obj in ipairs(getObjectFromGUID("1ae58d").getObjects()) do
-			if obj.type == "Deck" then
-				obj.deal(1, player_color)  -- в малую руку, как при обычном доборе
-				printToAll(Player[player_color].steam_name .." получает карту проекта за 8% Венеры!", {1, 0.5, 0})
-				return
-			end
-		end
-		broadcastToAll("Колода проектов не найдена, ".. Player[player_color].steam_name .." берет карту за 8% Венеры вручную", {1, 0, 0})
+		Global.call("dealProjectsTo", {color = player_color, count = 1})  -- в малую руку; пустая колода пополнится из сброса
+		printToAll(Player[player_color].steam_name .." получает карту проекта за 8% Венеры!", {1, 0.5, 0})
 	elseif index == VENUS_RT_INDEX then  -- 16%: дополнительный РТ
 		addRT(player_color)
 		printToAll(Player[player_color].steam_name .." получает 1 РТ за 16% Венеры!", {1, 0.5, 0})

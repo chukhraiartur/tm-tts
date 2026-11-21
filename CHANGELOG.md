@@ -71,6 +71,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Project deck running out.** Dealing failed when the deck had 0 or 1 card left, and a discard pile that was a single card
+  was never reshuffled. Cards are now dealt one at a time (4 per player each generation, the Venus 8% bonus): before
+  each card the deck is checked, and an empty deck is replaced by the discard pile, turned face down and shuffled, in
+  the middle of the deal if needed. When a player draws the last card by hand, the discard pile is reshuffled into a
+  new deck a second later. The chat says when this happens and if even the discard pile runs out.
 - **Special tiles getting lost.** Ares and Pathfinders special tiles were spawned in one heap right on top of the
   «Специальные тайлы» bag, 0.1 units apart, so physics could throw them off, and tiles put back on the heap fell into
   the bag unnoticed. Two infinite bags (cities, greeneries) nearby destroyed any special tile dropped on them. Now all

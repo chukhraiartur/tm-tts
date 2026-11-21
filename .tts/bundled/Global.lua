@@ -1386,26 +1386,77 @@ function swichHands(dir)  -- обмен руками
 	end
 end
 
-function deal4card()  -- выдача карт с добором из сброса
-	for _, obj in pairs(getObjectFromGUID("1ae58d").getObjects()) do
-		if obj.type == "Deck" then
-			objs.projectDeck = obj
-			break
-		end
+PROJECT_ZONE, DISCARD_ZONE = "1ae58d", "0e0cb2"  -- зоны колоды проектов и сброса
+function zoneDeck(zoneGUID)  -- колода или одиночная карта в зоне
+	for _, obj in ipairs(getObjectFromGUID(zoneGUID).getObjects()) do
+		if obj.type == "Deck" or obj.type == "Card" then return obj end
 	end
-	if objs.projectDeck.getQuantity() < 4 * #playersTurns then
-		for _, obj in pairs(getObjectFromGUID("0e0cb2").getObjects()) do
-			if obj.type == "Deck" then
-				discardDeck = obj
-				break
+end
+function refillProjectDeck()  -- колода кончилась: сброс рубашкой вверх на место колоды и перемешать
+	local discard = zoneDeck(DISCARD_ZONE)
+	if not discard then return false end
+	local count = discard.type == "Deck" and discard.getQuantity() or 1
+	discard.setRotation(deckPos.project[2])
+	discard.setPosition(deckPos.project[1])
+	if discard.type == "Deck" then
+		discard.shuffle()
+		discard.setName("Колода проектов")
+	end
+	printToAll("Колода проектов закончилась: сброс (".. count .." карт) перемешан и стал новой колодой", {0.6, 0.8, 1})
+	return true
+end
+function dealProjectQueue(queue, hand)  -- раздача по одной карте; перед каждой проверяется колода, пустая пополняется из сброса
+	dealingProjects = true
+	local retried = false
+	local step
+	step = function()
+		if #queue == 0 then dealingProjects = false return end
+		local src = zoneDeck(PROJECT_ZONE)
+		if not src then
+			if not retried then  -- зона могла еще не увидеть оставшуюся карту: перепроверить
+				retried = true
+				Wait.time(step, 0.5)
+			elseif refillProjectDeck() then
+				retried = false
+				Wait.time(step, 0.7)
+			else
+				printToAll("Колода проектов и сброс пусты: не хватило карт - ".. #queue, {1, 0.3, 0.3})
+				dealingProjects = false
 			end
+			return
 		end
-		objs.projectDeck.putObject(discardDeck)
-		objs.projectDeck.shuffle()
+		retried = false
+		local color = table.remove(queue, 1)
+		if src.type == "Deck" then
+			src.deal(1, color, hand)
+		else  -- последняя карта колоды
+			local t = Player[color].getHandTransform(hand)
+			src.setRotation(t.rotation + Vector(0, 180, 0))
+			src.setPosition(t.position)
+		end
+		Wait.frames(step, 3)
 	end
-	for _, color in ipairs(playersTurns) do  -- deal(4) без цвета раздает только сидящим: отключившийся остался бы без карт
-		objs.projectDeck.deal(4, color)
+	step()
+end
+function dealProjectsTo(params)  -- для других объектов: {color = цвет, count = число карт, hand = номер руки}
+	local queue = {}
+	for k = 1, params.count or 1 do table.insert(queue, params.color) end
+	dealProjectQueue(queue, params.hand or 1)
+end
+function deal4card()  -- выдача по 4 карты; если колода кончится посреди раздачи, в нее замешивается сброс
+	local queue = {}
+	for _, color in ipairs(playersTurns) do  -- явно по цветам: отключившийся игрок тоже получает карты
+		for k = 1, 4 do table.insert(queue, color) end
 	end
+	dealProjectQueue(queue, 1)
+end
+function scheduleDeckCheck()  -- игрок сам вытянул последнюю карту: пополнить колоду из сброса
+	if deckCheckPending or dealingProjects or not STEP or STEP < 1 then return end
+	deckCheckPending = true
+	Wait.time(function()
+		deckCheckPending = false
+		if not dealingProjects and not zoneDeck(PROJECT_ZONE) then refillProjectDeck() end
+	end, 1)
 end
 function nextFirstPlayer()  -- определение первого игрока
 	FirstPlayer = getObjectFromGUID("2f276a").getDescription()
@@ -1798,8 +1849,9 @@ function markCityTile(obj)
 		obj.setDescription("Город")
 	end
 end
-function onObjectLeaveContainer(container, obj)  -- тайл достали из мешка
+function onObjectLeaveContainer(container, obj)  -- предмет достали из мешка или колоды
 	markCityTile(obj)
+	if container.type == "Deck" then scheduleDeckCheck() end
 end
 INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
 function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
@@ -1815,6 +1867,7 @@ ARES_EROSION_TRIGGER = "437195"  -- спецтайл "Эрозия" в стоп�
 ARES_DUST_TRIGGER = "a21615"  -- спецтайл "Пылевые бури" в стопке океанов (перед 6-м океаном)
 aresDone = {}
 function onObjectPickUp(player_color, obj)  -- игрок взял спецтайл Ареса из стопки океанов
+	if obj.type == "Card" then scheduleDeckCheck() end  -- могла быть последняя карта колоды
 	if not configs or not configs.ares then return end
 	local guid = obj.getGUID()
 	if (guid ~= ARES_EROSION_TRIGGER and guid ~= ARES_DUST_TRIGGER) or aresDone[guid] then return end
