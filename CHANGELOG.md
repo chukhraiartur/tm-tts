@@ -10,7 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Ares ocean stack automation.** Picking up the «Эрозия» tile places both erosion tiles on Mars: a random space, or if
   it is taken, the next free one left to right and top to bottom for the first erosion, right to left and bottom to
   top for the second. If the temperature is already -4 °C or higher, the erosions are placed on their severe
-  side, and when the temperature reaches -4 °C later, the erosions already on Mars flip to severe. Picking up the «Пылевые бури» tile removes all dust storms from Mars except those with a player marker on top
+  side.
+- **Ares severe hazards follow the threshold markers.** The thresholds are read from where the «Усиление эрозии» and
+  «Усиление пылевых бурь» markers lie on the temperature and oxygen tracks (default -4 °C and 5%; cards can move them).
+  When the temperature or oxygen reaches its marker, or a marker is moved onto the current value, the erosions or dust
+  storms on Mars flip to their severe side. Nothing happens if there are none, and the chat says how many were flipped. Picking up the «Пылевые бури» tile removes all dust storms from Mars except those with a player marker on top
   (protected by a card) and gives the player 1 TR.
   Both are logged in chat, and the special tile is removed after use.
 - **Random expansions** (new setup option «РАНДОМ ДОПОВ»). Turning it on rolls Corporate Era, Venus, Colonies, Turmoil,

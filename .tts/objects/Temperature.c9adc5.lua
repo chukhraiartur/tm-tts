@@ -58,9 +58,7 @@ function increaseTemp(object, color)
     if index > 0 then
         tempMarker = getObjectFromGUID("f1bfac")
         tempMarker.setPositionSmooth(temperature[index])
-		if index == 7 then  -- -4 градуса: эрозии Ареса на поле становятся усиленными
-			Global.call("makeErosionsSevere")
-		end
+		Global.call("checkAresThresholds")  -- Арес: усиление эрозии по отметке на термометре
 		
 		if color then
 			printToAll(Player[color].steam_name .. " повышает температуру на 2 градуса", {1, 0.5, 0})

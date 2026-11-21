@@ -55,6 +55,7 @@ function increaseO2(object, color)
     if index > 0 then
         marker = getObjectFromGUID("ca3d95")
 		marker.setPositionSmooth(oxygen[index])
+		Global.call("checkAresThresholds")  -- Арес: усиление пылевых бурь по отметке на шкале кислорода
 		
 		if color then
 			printToAll(Player[color].steam_name .. " увеличивает уровень кислорода на 1%",{0, 1, 0})

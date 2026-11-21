@@ -1833,7 +1833,7 @@ function placeErosions(player_color)  -- 2 эрозии: 1-я ищет мест�
 		broadcastToAll("Тайлы эрозии не найдены, выложите их вручную", {1, 0.3, 0.3})
 		return
 	end
-	local severe = getObjectFromGUID("c9adc5").getVar("index") <= 7  -- температура -4 и выше (index 20 = -30, шаг 2 градуса): усиленная эрозия
+	local severe = erosionSevereNow()  -- температура на отметке эрозии или выше: усиленная эрозия
 	local taken, placed = {}, {}
 	for i, tile in ipairs(erosions) do
 		local step = (i == 1) and 1 or -1
@@ -1852,20 +1852,68 @@ function placeErosions(player_color)  -- 2 эрозии: 1-я ищет мест�
 	end
 	printToAll(playerName(player_color) .." открывает тайл «Эрозия»: ".. (severe and "усиленные" or "обычные") .." эрозии выложены на ".. table.concat(placed, " и "), {1, 0.6, 0.2})
 end
-function makeErosionsSevere()  -- температура дошла до -4: перевернуть эрозии на поле усиленной стороной
+ARES_EROSION_MARK = "Усиление эрозии"  -- отметки порогов; карты проектов могут их сдвигать
+ARES_DUST_MARK = "Усиление пылевых бурь"
+function findByName(name)
+	for _, o in ipairs(getObjects()) do
+		if o.getName() == name then return o end
+	end
+end
+function erosionThreshold()  -- index термометра у отметки эрозии (по умолчанию 7 = -4 градуса)
+	local mark = findByName(ARES_EROSION_MARK)
+	if not mark then return 7 end
+	local track, z, best = getObjectFromGUID("c9adc5").getTable("temperature"), mark.getPosition().z, 7
+	for i, p in ipairs(track) do
+		if math.abs(p[3] - z) < math.abs(track[best][3] - z) then best = i end
+	end
+	return best
+end
+function dustThreshold()  -- index шкалы кислорода у отметки пылевых бурь (по умолчанию 10 = 5%)
+	local mark = findByName(ARES_DUST_MARK)
+	if not mark then return 10 end
+	local atan2 = math.atan2 or math.atan
+	local function angle(x, z) return atan2(z - 0.67, x - 0.27) end  -- шкала - дуга вокруг центра Марса
+	local p = mark.getPosition()
+	local a, track, best, bestDiff = angle(p.x, p.z), getObjectFromGUID("4fdd36").getTable("oxygen"), 10, 99
+	for i, q in ipairs(track) do
+		local diff = math.abs(angle(q[1], q[3]) - a)
+		if diff < bestDiff then best, bestDiff = i, diff end
+	end
+	return best
+end
+function erosionSevereNow()  -- температура уже на отметке эрозии или выше
+	return getObjectFromGUID("c9adc5").getVar("index") <= erosionThreshold()
+end
+function checkAresThresholds()  -- перевернуть эрозии / пылевые бури, если достигнута их отметка
 	if not configs or not configs.ares then return end
+	if erosionSevereNow() then
+		local idx = erosionThreshold()
+		flipHazards("Эрозия", "Температура на отметке усиления эрозии (".. (-30 + (20 - idx)*2) .." °C)")
+	end
+	local dust = dustThreshold()
+	if getObjectFromGUID("4fdd36").getVar("index") <= dust then
+		flipHazards("Пылевая буря", "Кислород на отметке усиления пылевых бурь (".. (15 - dust) .."%)")
+	end
+end
+function flipHazards(name, reason)  -- тайлы на поле, лежащие обычной стороной, переворачиваются усиленной
 	local flipped = 0
 	for _, o in ipairs(getObjects()) do
-		if o.getName() == "Эрозия" and o.getGUID() ~= ARES_EROSION_TRIGGER and onBoard(o) then
+		if o.getName() == name and o.getGUID() ~= ARES_EROSION_TRIGGER and onBoard(o) then
 			local r = o.getRotation()
-			if r.z < 90 or r.z > 270 then  -- лежит обычной стороной
+			if r.z < 90 or r.z > 270 then
 				o.setRotationSmooth({r.x, r.y, 180})
 				flipped = flipped + 1
 			end
 		end
 	end
 	if flipped > 0 then
-		printToAll("Температура -4 °C: эрозии на поле стали усиленными (".. flipped ..")", {1, 0.6, 0.2})
+		printToAll(reason ..": усилено тайлов - ".. flipped, {1, 0.6, 0.2})
+	end
+end
+function onObjectDrop(player_color, obj)  -- отметку порога передвинули картой
+	local name = obj.getName()
+	if configs and configs.ares and (name == ARES_EROSION_MARK or name == ARES_DUST_MARK) then
+		Wait.time(checkAresThresholds, 1)
 	end
 end
 function hazardProtected(tile)  -- на буре лежит маркер игрока: защищена картой, не убирать
