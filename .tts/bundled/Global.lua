@@ -1852,6 +1852,22 @@ function placeErosions(player_color)  -- 2 эрозии: 1-я ищет мест�
 	end
 	printToAll(playerName(player_color) .." открывает тайл «Эрозия»: ".. (severe and "усиленные" or "обычные") .." эрозии выложены на ".. table.concat(placed, " и "), {1, 0.6, 0.2})
 end
+function makeErosionsSevere()  -- температура дошла до -4: перевернуть эрозии на поле усиленной стороной
+	if not configs or not configs.ares then return end
+	local flipped = 0
+	for _, o in ipairs(getObjects()) do
+		if o.getName() == "Эрозия" and o.getGUID() ~= ARES_EROSION_TRIGGER and onBoard(o) then
+			local r = o.getRotation()
+			if r.z < 90 or r.z > 270 then  -- лежит обычной стороной
+				o.setRotationSmooth({r.x, r.y, 180})
+				flipped = flipped + 1
+			end
+		end
+	end
+	if flipped > 0 then
+		printToAll("Температура -4 °C: эрозии на поле стали усиленными (".. flipped ..")", {1, 0.6, 0.2})
+	end
+end
 function hazardProtected(tile)  -- на буре лежит маркер игрока: защищена картой, не убирать
 	local p = tile.getPosition()
 	for _, hit in ipairs(Physics.cast({origin = {p.x, p.y + 5, p.z}, direction = {0, -1, 0}, max_distance = 5, type = 1})) do
