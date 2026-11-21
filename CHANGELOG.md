@@ -61,6 +61,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Ares dust storms on the same space.** The starting dust storms only checked the previous storm for a repeat, and
+  on a repeat they moved to the next space (or past the last one). Spaces are now drawn from the list of 61 without
+  replacement: always different, truly random. The number of storms is unchanged and matches the rules (3/2/1 for
+  1-3/4/5 players).
 - **Pathfinders cards that need another expansion.** Each deck keeps its common cards, and its conditional cards go into the
   game only with the expansion they need (`CONDITIONAL_CARDS` in Global). Without Turmoil: 7 projects, the corporations
   Mars Frontier Alliance and Mind Set Mars, and 2 preludes. Without Colonies: 3 projects, the corporations Collegium

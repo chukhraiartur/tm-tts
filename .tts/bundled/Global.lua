@@ -982,15 +982,11 @@ function addTiles()  -- добавление специальных тайлов
 		end
 		
 		objs.aresTiles = takeName(DLCBoxCard.ares.guid, {name = 'Тайлы "Арес"'})
-		local tilePos = {}  -- выкладывание песчанных бурь
-		for i = 1, math.min(3, 6-#playersTurns) do
-			rn = math.random(61)
-			if i > 1 then
-				if tilePos[i-1] == rn then
-					rn = rn + 1
-				end
-			end
-			table.insert(tilePos, rn)
+		local tilePos = {}  -- выкладывание песчанных бурь: разные случайные клетки
+		local freeHexes = {}
+		for n = 1, 61 do table.insert(freeHexes, n) end
+		for i = 1, math.min(3, 6-#playersTurns) do  -- 3/2/1 буря при 1-3/4/5 игроках, как в правилах
+			table.insert(tilePos, table.remove(freeHexes, math.random(#freeHexes)))  -- взятая клетка больше не выпадет
 		end
 		for _, pos in ipairs(tilePos) do
 			local tile = takeName(objs.aresTiles.guid, {name = 'Пылевая буря'})
