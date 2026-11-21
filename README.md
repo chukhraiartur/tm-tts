@@ -8,6 +8,8 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Fixed:** special tiles no longer get lost: they are kept in the «Специальные тайлы» bag, and the city and greenery
+  bags no longer swallow other tiles.
 - **Fixed:** the Ares Capital, Ocean City and Pathfinders Red City count as cities.
 - **Added:** Ares erosion and dust storm tiles from the ocean stack now act by themselves: erosions are placed, dust
   storms are removed with +1 TR, all logged in chat.

@@ -964,23 +964,27 @@ function placeCrisis()  -- расстановка делегатов
 		end, 2)
 	end
 end
+function moveToSpecBag(bag)  -- все тайлы мешка дополнения - внутрь мешка "Специальные тайлы" (без кучи на столе)
+	local specTilesBag = getObjectFromGUID("0d97f2")
+	for _, obj in ipairs(bag.getObjects()) do
+		specTilesBag.putObject(bag.takeObject({position = specTilesBag.getPosition() + Vector(0, 4, 0), smooth = false}))
+	end
+	bag.destruct()
+end
 function addTiles()  -- добавление специальных тайлов
 	i = 1
-	if configs.pathfinders then
-		objs.PFTiles = takeName(DLCBoxCard.pathfinders.guid, {name = 'Тайлы "Первооткрыватели"'})
-		for _, obj in ipairs(objs.PFTiles.getObjects()) do
-			objs.PFTiles.takeObject({position = {-21.18, 1+i*0.1, -4.63}})
-			i = i + 1
-		end
-		objs.PFTiles.destruct()
-	end
-	
-	if configs.ares then
+	if configs.ares then  -- спецтайлы Ареса заменяют обычные
 		specTilesBag = getObjectFromGUID("0d97f2")
 		for _, obj in ipairs(specTilesBag.getObjects()) do
 			specTilesBag.takeObject().destruct()
 		end
-		
+	end
+	if configs.pathfinders then
+		objs.PFTiles = takeName(DLCBoxCard.pathfinders.guid, {name = 'Тайлы "Первооткрыватели"'})
+		moveToSpecBag(objs.PFTiles)
+	end
+	
+	if configs.ares then
 		objs.aresTiles = takeName(DLCBoxCard.ares.guid, {name = 'Тайлы "Арес"'})
 		local tilePos = {}  -- выкладывание песчанных бурь: разные случайные клетки
 		local freeHexes = {}
@@ -996,11 +1000,7 @@ function addTiles()  -- добавление специальных тайлов
 			tile.setRotation({0, 270, 0})
 		end
 		
-		for _, obj in ipairs(objs.aresTiles.getObjects()) do
-			objs.aresTiles.takeObject({position = {-21.18, 1+i*0.1, -4.63}})
-			i = i + 1
-		end
-		objs.aresTiles.destruct()
+		moveToSpecBag(objs.aresTiles)  -- остальные тайлы Ареса, включая эрозии
 		
 		-- стопка на мешке океанов, сверху вниз: океан, океан, ЭРОЗИЯ, океан, океан, океан, ПЫЛЕВЫЕ БУРИ (дальше океаны из мешка),
 		-- то есть эрозия перед 3-м океаном, пылевые бури перед 6-м
@@ -1801,6 +1801,16 @@ end
 function onObjectLeaveContainer(container, obj)  -- тайл достали из мешка
 	markCityTile(obj)
 end
+INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
+function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
+	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
+	local template = (container.getData().ContainedObjects or {})[1]
+	if template and obj.getData().Name == template.Name and obj.getDescription() == (template.Description or "") then
+		return true
+	end
+	broadcastToAll("«".. (obj.getName() ~= "" and obj.getName() or obj.getDescription()) .."» нельзя положить в мешок «".. container.getName() .."»: он бы пропал", {1, 0.5, 0})
+	return false
+end
 ARES_EROSION_TRIGGER = "437195"  -- спецтайл "Эрозия" в стопке океанов (перед 3-м океаном)
 ARES_DUST_TRIGGER = "a21615"  -- спецтайл "Пылевые бури" в стопке океанов (перед 6-м океаном)
 aresDone = {}
@@ -1840,6 +1850,14 @@ function placeErosions(player_color)  -- 2 эрозии: 1-я ищет мест�
 	for _, o in ipairs(getObjects()) do
 		if o.getName() == "Эрозия" and o.getGUID() ~= ARES_EROSION_TRIGGER and not onBoard(o) and #erosions < 2 then
 			table.insert(erosions, o)
+		end
+	end
+	local specTilesBag = getObjectFromGUID("0d97f2")  -- эрозии лежат в мешке "Специальные тайлы"
+	if specTilesBag then
+		for _, item in ipairs(specTilesBag.getObjects()) do
+			if item.name == "Эрозия" and #erosions < 2 then
+				table.insert(erosions, specTilesBag.takeObject({guid = item.guid, position = specTilesBag.getPosition() + Vector(0, 4 + #erosions, 0), smooth = false}))
+			end
 		end
 	end
 	if #erosions == 0 then

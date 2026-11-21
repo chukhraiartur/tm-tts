@@ -71,6 +71,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Special tiles getting lost.** Ares and Pathfinders special tiles were spawned in one heap right on top of the
+  «Специальные тайлы» bag, 0.1 units apart, so physics could throw them off, and tiles put back on the heap fell into
+  the bag unnoticed. Two infinite bags (cities, greeneries) nearby destroyed any special tile dropped on them. Now all
+  special tiles go inside the «Специальные тайлы» bag (Ares tiles replace the base ones, Pathfinders tiles are added),
+  erosions are taken from that bag when needed, and the city and greenery infinite bags accept only their own tiles.
 - **Special city tiles not counted as cities.** With Ares on, the regular special tiles (including the Capital marked
   «Город») are replaced by Ares tiles without that description, so the city counters and `!поле` ignored them. The
   Ares Capital, Ocean City (Ares) and Red City (Pathfinders) now get the «Город» description when they leave their
