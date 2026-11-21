@@ -57,6 +57,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Ares erosions and dust storms are triggered by the ocean count.** The special tile stack on the ocean bag looked
+  messy and its oceans gave no TR (TR is given when an ocean leaves the bag). The stack is gone: all oceans stay in the
+  bag, and the bag counts them. Taking the 3rd ocean places the erosions, taking the 6th removes unprotected dust storms
+  and gives that player 1 TR. A government ocean triggers them too, without TR. Both events fire once (kept in the
+  save) and are logged in chat.
 - **TR recalculation is always on.** The «ПЕРЕРАСЧЕТ РТ» setup option is now greyed out and locked on, because the
   Turmoil rules require it. Without Turmoil it is not used.
 - **Draft** (setup option «Драфт»). The old draft passed cards automatically as soon as every player had exactly the

@@ -1002,22 +1002,7 @@ function addTiles()  -- добавление специальных тайлов
 		
 		moveToSpecBag(objs.aresTiles)  -- остальные тайлы Ареса, включая эрозии
 		
-		-- стопка на мешке океанов, сверху вниз: океан, океан, ЭРОЗИЯ, океан, океан, океан, ПЫЛЕВЫЕ БУРИ (дальше океаны из мешка),
-		-- то есть эрозия перед 3-м океаном, пылевые бури перед 6-м
-		oceansTilesBag = getObjectFromGUID("d6af9e")
-		local oceanStack = {"Пылевые бури", "Океан", "Океан", "Океан", "Эрозия", "Океан", "Океан"}  -- снизу вверх
-		oceanStackBuilding = true  -- пока стопка строится, мешок не забирает падающие на него океаны обратно
-		Wait.time(function() oceanStackBuilding = false end, #oceanStack*0.5 + 3)
-		for k, kind in ipairs(oceanStack) do
-			Wait.time(function()  -- по одному тайлу: каждый успевает лечь на предыдущий, порядок не перемешивается
-				local pos = oceansTilesBag.getPosition() + Vector(0, 0.5 + k*0.5, 0)
-				if kind == "Океан" then
-					oceansTilesBag.takeObject({position = pos, smooth = false})
-				else
-					takeName(DLCBoxCard.ares.guid, {name = kind}).setPosition(pos)
-				end
-			end, k*0.5)
-		end
+		-- эрозии и пылевые бури срабатывают сами на 3-м и 6-м океане из мешка (aresOceanTaken)
 	end
 	
 	if configs.underworld then
@@ -1857,10 +1842,6 @@ function onObjectLeaveContainer(container, obj)  -- предмет достал�
 end
 INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
 function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
-	if container.getGUID() == "d6af9e" then  -- мешок океанов: не во время сборки стопки и не спецтайлы Ареса
-		local guid = obj.getGUID()
-		return not oceanStackBuilding and guid ~= ARES_EROSION_TRIGGER and guid ~= ARES_DUST_TRIGGER
-	end
 	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
 	local template = (container.getData().ContainedObjects or {})[1]
 	if template and obj.getData().Name == template.Name and obj.getDescription() == (template.Description or "") then
@@ -1869,20 +1850,24 @@ function tryObjectEnterContainer(container, obj)  -- бесконечный ме
 	broadcastToAll("«".. (obj.getName() ~= "" and obj.getName() or obj.getDescription()) .."» нельзя положить в мешок «".. container.getName() .."»: он бы пропал", {1, 0.5, 0})
 	return false
 end
-ARES_EROSION_TRIGGER = "437195"  -- спецтайл "Эрозия" в стопке океанов (перед 3-м океаном)
-ARES_DUST_TRIGGER = "a21615"  -- спецтайл "Пылевые бури" в стопке океанов (перед 6-м океаном)
-aresDone = {}
-function onObjectPickUp(player_color, obj)  -- игрок взял спецтайл Ареса из стопки океанов
+ARES_EROSION_TRIGGER = "437195"  -- спецтайл "Эрозия" из коробки Ареса (на стол не выкладывается)
+aresDone = {}  -- уже сработавшие события Ареса (сохраняется в сейве)
+function onObjectPickUp(player_color, obj)
 	if obj.type == "Card" then scheduleDeckCheck() end  -- могла быть последняя карта колоды
+end
+function aresOceanTaken(params)  -- из мешка достали океан: {count = сколько океанов уже вынуто, color = кто взял или nil}
 	if not configs or not configs.ares then return end
-	local guid = obj.getGUID()
-	if (guid ~= ARES_EROSION_TRIGGER and guid ~= ARES_DUST_TRIGGER) or aresDone[guid] then return end
-	aresDone[guid] = true
-	if guid == ARES_EROSION_TRIGGER then
-		placeErosions(player_color)
-	else
-		removeDustStorms(player_color)
+	if params.count >= 3 and not aresDone.erosion then  -- 3-й океан: эрозии
+		aresDone.erosion = true
+		placeErosions(params.color)
 	end
+	if params.count >= 6 and not aresDone.dust then  -- 6-й океан: пылевые бури убираются, +1 РТ
+		aresDone.dust = true
+		removeDustStorms(params.color)
+	end
+end
+function whoName(color)  -- имя для чата; океан мог выложить не игрок (правительство)
+	return color and playerName(color) or "Правительство"
 end
 function onBoard(obj)  -- объект лежит на поле Марса
 	local p = obj.getPosition()
@@ -1939,7 +1924,7 @@ function placeErosions(player_color)  -- 2 эрозии: 1-я ищет мест�
 			end
 		end
 	end
-	printToAll(playerName(player_color) .." открывает тайл «Эрозия»: ".. (severe and "усиленные" or "обычные") .." эрозии выложены на ".. table.concat(placed, " и "), {1, 0.6, 0.2})
+	printToAll("3-й океан (".. whoName(player_color) .."): ".. (severe and "усиленные" or "обычные") .." эрозии выложены на ".. table.concat(placed, " и "), {1, 0.6, 0.2})
 end
 ARES_EROSION_MARK = "Усиление эрозии"  -- отметки порогов; карты проектов могут их сдвигать
 ARES_DUST_MARK = "Усиление пылевых бурь"
@@ -2024,15 +2009,15 @@ function removeDustStorms(player_color)  -- убрать все пылевые �
 			end
 		end
 	end
-	local msg = playerName(player_color) .." открывает тайл «Пылевые бури»: убрано пылевых бурь - ".. removed
+	local msg = "6-й океан (".. whoName(player_color) .."): убрано пылевых бурь - ".. removed
 	if kept > 0 then msg = msg ..", оставлено защищенных (с маркером) - ".. kept end
-	local resList = PLData.resLists[player_color] and getObjectFromGUID(PLData.resLists[player_color])
+	local resList = player_color and PLData.resLists[player_color] and getObjectFromGUID(PLData.resLists[player_color])
 	if resList then
 		resList.setVar("RT", resList.getVar("RT") + 1)
 		resList.call("RTupd")
 		msg = msg ..", ".. playerName(player_color) .." получает 1 РТ"
 	else
-		msg = msg ..", РТ не начислен (тайл взял не игрок за столом)"
+		msg = msg ..", РТ не начислен (океан выложил не игрок)"
 	end
 	printToAll(msg, {1, 0.6, 0.2})
 end

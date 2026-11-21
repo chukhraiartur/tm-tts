@@ -24,6 +24,18 @@ function onObjectLeaveContainer(container, object)
 			index = 0,
 			label = 9 - countOceans() .." / 9",
 		})
+		if object.getDescription() == "Океан" then  -- Арес: эрозии на 3-м океане, пылевые бури на 6-м
+			local taken = 9 - countOceans()
+			Wait.time(function()
+				local holder = nil
+				for _, player in pairs(Player.getPlayers()) do
+					for __, obj in pairs(player.getHoldingObjects() or {}) do
+						if obj == object then holder = player.color end
+					end
+				end
+				Global.call("aresOceanTaken", {count = taken, color = holder})
+			end, 0.15)
+		end
 	end
 	
 	for _, player in pairs(Player.getPlayers()) do  -- нахождение игрока вытащевшего океан
