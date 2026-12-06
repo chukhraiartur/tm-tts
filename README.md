@@ -8,7 +8,7 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
-- **Changed:** underground resource tokens are 20% smaller.
+- **Changed:** underground resource tokens are 20% smaller and as thin as the excavation markers.
 - **Fixed:** Underworld excavation markers have a thick black outline and no longer blend into cities.
 - **Fixed:** Underworld excavation markers no longer turn when placed on a hex, always go back into their bag when
   dropped on it, and can't be put into other bags.

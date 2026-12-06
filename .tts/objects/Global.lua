@@ -1021,12 +1021,14 @@ function addTiles()  -- добавление специальных тайлов
 		objs.excavationBag.setLock(true)
 	end
 end
-GROUND_RES_SIZE = 0.8  -- жетоны подземных ресурсов: 80% от исходного размера (масштаб 0.5 -> 0.4)
+GROUND_RES_SIZE = 0.8        -- жетоны подземных ресурсов: 80% от исходного размера (масштаб 0.5 -> 0.4)
+GROUND_RES_THICKNESS = 0.05  -- толщина (была 0.2): тонкий, примерно как маркер раскопок
 function shrinkGroundResources(bag)  -- уменьшить жетоны в мешке "Подземные ресурсы"
 	local data = bag.getData()
 	for _, res in ipairs(data.ContainedObjects or {}) do
 		local t = res.Transform
-		t.scaleX, t.scaleY, t.scaleZ = t.scaleX * GROUND_RES_SIZE, t.scaleY * GROUND_RES_SIZE, t.scaleZ * GROUND_RES_SIZE
+		t.scaleX, t.scaleZ = t.scaleX * GROUND_RES_SIZE, t.scaleZ * GROUND_RES_SIZE  -- высоту не трогаем: толщина задается отдельно
+		res.CustomImage.CustomTile.Thickness = GROUND_RES_THICKNESS
 	end
 	bag.destruct()  -- содержимое мешка не поменять на месте: мешок пересоздается
 	return spawnObjectData({data = data})
