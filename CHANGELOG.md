@@ -79,7 +79,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   than a token, stored «?» side up. Why cards: TTS only stacks identical tokens, so different resource tokens never
   formed a stack, while cards of any kind do. The bag stays, so it does not move and draws at random. Rules for the
   bag: it accepts only resource cards; a card put in resource side up is first turned «?» side up (the bag remembers
-  each card's side), and the bag is shuffled after a card goes in. The players' own stacks are never shuffled. TTS
+  each card's side), a stack put in is split into single cards (`unstackIntoBag`; otherwise it would come out again
+  as the same stack), and the bag is shuffled after a card goes in. The players' own stacks are never shuffled. TTS
   only joins cards dropped almost exactly on top of each other, so a resource card or stack dropped within 0.7 of
   another one (where it was released or where it landed) joins it (`stackGroundRes`, `GROUND_RES_STACK_RADIUS`; card
   to card with `group`, because `putObject` only works with a deck). The cards can't be taken into a hand. This

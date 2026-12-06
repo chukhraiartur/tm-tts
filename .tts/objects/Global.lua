@@ -1057,6 +1057,18 @@ function onObjectEnterContainer(container, obj)  -- карту вернули в
 		Wait.time(function() if container ~= nil and not container.isDestroyed() then container.shuffle() end end, 0.3)
 	end
 end
+function unstackIntoBag(stack, bag)  -- разобрать стопку карт ресурсов и положить в мешок по одной рубашкой вверх
+	if stack == nil or stack.isDestroyed() or bag == nil or bag.isDestroyed() then return end
+	local data = stack.getData()
+	local p = bag.getPosition()
+	stack.destruct()
+	for i, card in ipairs(data.ContainedObjects or {}) do
+		local t = card.Transform
+		t.posX, t.posY, t.posZ = p.x, p.y + 2 + i * 0.1, p.z
+		t.rotX, t.rotZ = 0, 180
+		spawnObjectData({data = card, callback_function = function(o) bag.putObject(o) end})
+	end
+end
 GROUND_RES_STACK_RADIUS = 0.7  -- карта 0.8: отпущенная почти вплотную к стопке добавляется в нее
 function stackGroundRes(obj, dropPos)  -- TTS складывает карты, только если попасть точно в центр: помогаем
 	if obj == nil or obj.isDestroyed() then return end  -- уже вошла в стопку сама
@@ -1924,6 +1936,10 @@ function tryObjectEnterContainer(container, obj)  -- бесконечный ме
 	end
 	if container.getName() == GROUND_RES_BAG and container.type == "Bag" then  -- мешок карт ресурсов
 		if not isGroundRes(obj) then return false end  -- чужое не принимает
+		if obj.type == "Deck" then  -- стопку кладут в мешок: по одной карте, а не стопкой
+			Wait.frames(function() unstackIntoBag(obj, container) end, 1)
+			return false
+		end
 		if not obj.is_face_down then  -- мешок помнит сторону: класть только рубашкой "?" вверх
 			local rot = obj.getRotation()
 			obj.setRotation({0, rot.y, 180})

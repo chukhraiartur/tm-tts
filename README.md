@@ -9,7 +9,8 @@ remaining bugs in small, isolated steps.
 ## Latest changes
 
 - **Changed:** underground resource tokens are small cards in their bag: any of them stack like cards, they always come
-  out «?» side up, the bag is shuffled when a card goes back, and a card dropped next to a stack joins it.
+  out «?» side up, a stack put back goes in as single cards, the bag is shuffled when a card goes back, and a card
+  dropped next to a stack joins it.
 - **Fixed:** Underworld excavation markers have a thick black outline and no longer blend into cities.
 - **Fixed:** Underworld excavation markers no longer turn when placed on a hex, always go back into their bag when
   dropped on it, and can't be put into other bags.
