@@ -1870,6 +1870,14 @@ end
 function onObjectLeaveContainer(container, obj)  -- предмет достали из мешка или колоды
 	markCityTile(obj)
 	if container.type == "Deck" then scheduleDeckCheck() end
+	if container.getName() == GROUND_RES_BAG then  -- жетон подземного ресурса: всегда знаком "?" вверх
+		Wait.condition(function() hideGroundResource(obj) end, function() return obj == nil or not obj.spawning end, 2)
+	end
+end
+GROUND_RES_BAG = "Подземные ресурсы"
+function hideGroundResource(obj)  -- жетон могли вернуть в мешок ресурсом вверх: перевернуть рубашкой "?" вверх
+	if obj == nil or obj.isDestroyed() then return end
+	if not obj.is_face_down then obj.flip() end
 end
 INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
 EXCAVATION_MARKER = "Маркер раскопок"  -- описание маркера раскопок
