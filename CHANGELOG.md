@@ -76,6 +76,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Underworld excavation markers have a thick black outline.** A marker in a player colour blended into a city of the
+  same colour. The marker image is replaced with a copy that has an 8 px black outline (`EXCAVATION_MARKER_IMAGE` in
+  Global, uploaded to Steam Cloud). The tint only colours the light parts, so the outline stays black.
 - **Underworld excavation markers keep their rotation and go back into their bag.** The Mars hex snap points turn
   everything to 270°, so a marker taken at 180° turned a quarter when placed. Markers no longer use snap points:
   when dropped, Global centres them on the nearest snap point (Mars hex or colony slot) and keeps the rotation they

@@ -8,6 +8,7 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Fixed:** Underworld excavation markers have a thick black outline and no longer blend into cities.
 - **Fixed:** Underworld excavation markers no longer turn when placed on a hex, always go back into their bag when
   dropped on it, and can't be put into other bags.
 - **Fixed:** Underworld excavation markers are a bit smaller, thin like other tokens and keep their real proportions.

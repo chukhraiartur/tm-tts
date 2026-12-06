@@ -1020,12 +1020,14 @@ function addTiles()  -- добавление специальных тайлов
 	end
 end
 EXCAVATION_MARKER_SCALE = 0.2083  -- размер маркера раскопок (был 0.25 и растянут по высоте до 0.4)
+EXCAVATION_MARKER_IMAGE = "https://steamusercontent-a.akamaihd.net/ugc/14334237474247455428/F9A4347AECD8175C366B58F4114D641FF3AB57CE/"  -- с толстым черным контуром (8 px): не сливается с городом
 function flatExcavationMarkers(bag)  -- маркер раскопок ложится плашмя, а не встает: цвет игрока виден сверху
 	local data = bag.getData()
 	local marker = (data.ContainedObjects or {})[1]  -- образец в бесконечном мешке
 	if not marker then return bag end
 	local t, token = marker.Transform, marker.CustomImage.CustomToken
 	token.StandUp = false
+	marker.CustomImage.ImageURL = EXCAVATION_MARKER_IMAGE
 	marker.Snap = false  -- точки гексов повернули бы маркер на 270: центрирует сам скрипт (dropExcavationMarker)
 	token.Thickness = 0.2  -- как у остальных жетонов мода (было 1.0 для стоячего): тонкий при любом размере
 	t.scaleX, t.scaleY, t.scaleZ = EXCAVATION_MARKER_SCALE, EXCAVATION_MARKER_SCALE, EXCAVATION_MARKER_SCALE  -- одинаково по осям: картинка без искажений
