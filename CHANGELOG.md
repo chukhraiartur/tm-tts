@@ -87,6 +87,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   replaces the earlier attempts: smaller and thinner tiles, stackable identical tiles, flipping tiles when they left
   the bag (a held tile jumped back and briefly showed its resource), and a card deck instead of the bag (it did not
   shuffle returned cards and could be moved).
+- **Token stacks go back into their infinite bags, and every infinite bag takes only its own token.** A stack of
+  tokens (8 microbes, 3 data, ...) dropped on its bag used to stay on top, because TTS puts only single objects into
+  an infinite bag. Now such a stack is removed from the table, which is what putting the tokens back one by one does
+  with an infinite bag (`tryObjectEnterContainer`, plus `dropStackIntoInfiniteBag` on drop). The «own token only» rule
+  that the city and greenery bags had now applies to every infinite bag (`sameAsBagToken`: same object type, ignoring
+  the `_Stack` suffix of a stack, same description, and same name if the bag's token has one), so microbes can't go
+  into the animal bag and so on.
 
 ### Fixed
 

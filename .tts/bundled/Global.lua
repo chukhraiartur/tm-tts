@@ -1927,7 +1927,26 @@ function onObjectLeaveContainer(container, obj)  -- предмет достал�
 	markCityTile(obj)
 	if container.type == "Deck" then scheduleDeckCheck() end
 end
-INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
+function sameAsBagToken(bag, obj)  -- тот же жетон, что в бесконечном мешке: тип, описание и имя (если у образца есть)
+	local template = (bag.getData().ContainedObjects or {})[1]
+	if template == nil or obj.getData().Name:gsub("_Stack$", "") ~= template.Name then return false end  -- стопка: Custom_Model_Stack
+	if obj.getDescription() ~= (template.Description or "") then return false end
+	return (template.Nickname or "") == "" or obj.getName() == template.Nickname
+end
+function dropStackIntoInfiniteBag(obj)  -- стопку жетонов отпустили над их бесконечным мешком: убрать ее целиком
+	if obj == nil or obj.isDestroyed() then return end
+	local pos = obj.getPosition()
+	for _, bag in ipairs(getObjects()) do
+		if bag.type == "Infinite" then
+			local b = bag.getBounds()
+			if math.abs(pos.x - b.center.x) <= b.size.x / 2 + 0.3 and math.abs(pos.z - b.center.z) <= b.size.z / 2 + 0.3
+				and sameAsBagToken(bag, obj) then
+				obj.destruct()
+				return
+			end
+		end
+	end
+end
 EXCAVATION_MARKER = "Маркер раскопок"  -- описание маркера раскопок
 EXCAVATION_BAG = "Маркеры раскопок"    -- имя его бесконечного мешка
 function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
@@ -1947,9 +1966,12 @@ function tryObjectEnterContainer(container, obj)  -- бесконечный ме
 			return false
 		end
 	end
-	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
-	local template = (container.getData().ContainedObjects or {})[1]
-	if template and obj.getData().Name == template.Name and obj.getDescription() == (template.Description or "") then
+	if container.type ~= "Infinite" then return true end
+	if sameAsBagToken(container, obj) then
+		if obj.getQuantity() > 1 then  -- стопку мешок сам не берет: убираем ее целиком (как по одному жетону)
+			Wait.frames(function() if obj ~= nil and not obj.isDestroyed() then obj.destruct() end end, 1)
+			return false
+		end
 		return true
 	end
 	broadcastToAll("«".. (obj.getName() ~= "" and obj.getName() or obj.getDescription()) .."» нельзя положить в мешок «".. container.getName() .."»: он бы пропал", {1, 0.5, 0})
@@ -2096,6 +2118,9 @@ function onObjectDrop(player_color, obj)  -- отметку порога пер�
 	end
 	if obj.getDescription() == EXCAVATION_MARKER then
 		Wait.frames(function() dropExcavationMarker(obj) end, 2)  -- сначала TTS мог сам положить его в мешок
+	end
+	if obj.getQuantity() > 1 and obj.type ~= "Deck" and obj.type ~= "Bag" then  -- стопка жетонов (бактерии, данные...)
+		Wait.frames(function() dropStackIntoInfiniteBag(obj) end, 2)
 	end
 	if isGroundRes(obj) then
 		local dropPos = obj.getPosition()

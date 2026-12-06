@@ -8,6 +8,8 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Changed:** a stack of tokens (microbes, animals, data, science, floaters, action markers, ...) dropped on its own
+  bag goes back into it; every infinite bag accepts only its own token.
 - **Changed:** underground resource tokens are small cards in their bag: any of them stack like cards, they always come
   out «?» side up, a stack put back goes in as single cards, the bag is shuffled when a card goes back, and a card
   dropped next to a stack joins it.
