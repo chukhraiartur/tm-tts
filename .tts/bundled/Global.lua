@@ -1032,7 +1032,7 @@ function groundResourcesDeck(bag)  -- жетоны из мешка "Подзем
 		return {posX = p.posX, posY = p.posY, posZ = p.posZ, rotX = 0, rotY = 180, rotZ = 180,
 			scaleX = GROUND_RES_CARD_SCALE, scaleY = 1, scaleZ = GROUND_RES_CARD_SCALE}
 	end
-	local deck = {Name = "Deck", Nickname = data.Nickname, Locked = true, Hands = false, Transform = transform(),
+	local deck = {Name = "Deck", Nickname = data.Nickname, Locked = false, Hands = false, Transform = transform(),  -- закрепленная колода не принимает карты
 		DeckIDs = {}, CustomDeck = {}, ContainedObjects = {}}
 	local ids, n = {}, 0  -- картинка ресурса -> номер CustomDeck
 	for _, res in ipairs(data.ContainedObjects or {}) do
@@ -1052,6 +1052,26 @@ function groundResourcesDeck(bag)  -- жетоны из мешка "Подзем
 	local obj = spawnObjectData({data = deck})
 	Wait.condition(function() obj.shuffle() end, function() return not obj.spawning end, 5)
 	return obj
+end
+function isGroundRes(obj)  -- карта или стопка карт подземных ресурсов
+	if obj == nil or (obj.type ~= "Card" and obj.type ~= "Deck") then return false end
+	local data = obj.getData()
+	local id = obj.type == "Card" and data.CardID or (data.DeckIDs or {})[1]
+	return id ~= nil and math.floor(id / 100) > GROUND_RES_DECK_ID and math.floor(id / 100) < GROUND_RES_DECK_ID + 100
+end
+GROUND_RES_STACK_RADIUS = 0.7  -- карта 0.8: отпущенная почти вплотную к стопке добавляется в нее
+function stackGroundRes(obj)  -- TTS складывает карты, только если попасть точно в центр: помогаем
+	if obj == nil or obj.isDestroyed() then return end  -- уже вошла в стопку сама
+	local pos = obj.getPosition()
+	local best, bestDist = nil, GROUND_RES_STACK_RADIUS
+	for _, o in ipairs(getObjects()) do
+		if o ~= obj and (o.type == "Card" or o.type == "Deck") and o.held_by_color == nil then
+			local p = o.getPosition()
+			local d = math.sqrt((p.x - pos.x)^2 + (p.z - pos.z)^2)
+			if d < bestDist and isGroundRes(o) then best, bestDist = o, d end
+		end
+	end
+	if best then best.putObject(obj) end
 end
 EXCAVATION_MARKER_SCALE = 0.2083  -- размер маркера раскопок (был 0.25 и растянут по высоте до 0.4)
 EXCAVATION_MARKER_IMAGE = "https://steamusercontent-a.akamaihd.net/ugc/14334237474247455428/F9A4347AECD8175C366B58F4114D641FF3AB57CE/"  -- с толстым черным контуром (8 px): не сливается с городом
@@ -2047,6 +2067,9 @@ function onObjectDrop(player_color, obj)  -- отметку порога пер�
 	end
 	if obj.getDescription() == EXCAVATION_MARKER then
 		Wait.frames(function() dropExcavationMarker(obj) end, 2)  -- сначала TTS мог сам положить его в мешок
+	end
+	if isGroundRes(obj) then
+		Wait.time(function() stackGroundRes(obj) end, 0.3)  -- дать карте упасть и TTS сложить ее самому
 	end
 end
 function dropExcavationMarker(obj)  -- маркер раскопок отпустили: в мешок, если над ним, иначе в центр гекса без поворота

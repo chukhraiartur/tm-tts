@@ -9,7 +9,7 @@ remaining bugs in small, isolated steps.
 ## Latest changes
 
 - **Changed:** underground resource tokens are small cards in a face-down deck: any of them stack like cards, and they
-  always come out «?» side up.
+  always come out «?» side up. A card dropped next to a stack joins it, no need to aim at the centre.
 - **Fixed:** Underworld excavation markers have a thick black outline and no longer blend into cities.
 - **Fixed:** Underworld excavation markers no longer turn when placed on a hex, always go back into their bag when
   dropped on it, and can't be put into other bags.

@@ -79,7 +79,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (`GROUND_RES_CARD_SCALE`), and thinner than a token. Why cards: TTS only stacks identical tokens, so different
   resource tokens never formed a stack, while cards of any kind form a deck. A deck also has one side for all its
   cards, so a card put back resource side up joins the deck «?» side up, and every card drawn (by dragging or with a
-  number key) comes out «?» side up. The cards can't be taken into a hand. This replaces the earlier attempts:
+  number key) comes out «?» side up. The cards can't be taken into a hand. The deck is not locked, because a locked
+  deck accepts no cards. TTS only joins cards dropped almost exactly on top of each other, so a resource card or stack
+  dropped within 0.7 of another one is added to it by the script (`stackGroundRes`, `GROUND_RES_STACK_RADIUS`). This replaces the earlier attempts:
   smaller and thinner tiles, stackable identical tiles, and flipping tiles when they leave or enter the bag (a held
   tile jumped back into the bag and briefly showed its resource).
 
