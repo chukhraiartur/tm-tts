@@ -1007,7 +1007,7 @@ function addTiles()  -- добавление специальных тайлов
 	
 	if configs.underworld then
 		objs.groundRes = takeName(DLCBoxCard.underworld.guid, {name = 'Подземные ресурсы', callback_function = function(bag)
-			objs.groundRes = shrinkGroundResources(bag)
+			objs.groundRes = groundResourcesDeck(bag)
 		end})
 		objs.groundRes.setPosition({-8.50, 1.00, -6.50})
 		objs.groundRes.setRotation({0.00, 180.00, 0.00})
@@ -1021,18 +1021,37 @@ function addTiles()  -- добавление специальных тайлов
 		objs.excavationBag.setLock(true)
 	end
 end
-GROUND_RES_SIZE = 0.8        -- жетоны подземных ресурсов: 80% от исходного размера (масштаб 0.5 -> 0.4)
-GROUND_RES_THICKNESS = 0.05  -- толщина (была 0.2): тонкий, примерно как маркер раскопок
-function shrinkGroundResources(bag)  -- жетоны в мешке "Подземные ресурсы": меньше, тоньше, складываются в стопку
+GROUND_RES_CARD_SCALE = 0.2612  -- карта 0.8 x 0.8, как прежний уменьшенный жетон (замерено в TTS)
+GROUND_RES_DECK_ID = 7700       -- номера CustomDeck карт ресурсов: не пересекаются с колодами мода
+function groundResourcesDeck(bag)  -- жетоны из мешка "Подземные ресурсы" -> колода карт рубашкой "?" вверх
+	-- разные жетоны в стопку не складываются (TTS стакает только одинаковые), карты в колоду - складываются;
+	-- у колоды одна сторона на все карты: положенная ресурсом вверх карта уходит в нее рубашкой вверх
 	local data = bag.getData()
-	for _, res in ipairs(data.ContainedObjects or {}) do
-		local t = res.Transform
-		t.scaleX, t.scaleZ = t.scaleX * GROUND_RES_SIZE, t.scaleZ * GROUND_RES_SIZE  -- высоту не трогаем: толщина задается отдельно
-		res.CustomImage.CustomTile.Thickness = GROUND_RES_THICKNESS
-		res.CustomImage.CustomTile.Stackable = true  -- одинаковые жетоны складываются в стопку, как жетоны бактерий
+	local p = data.Transform
+	local function transform()
+		return {posX = p.posX, posY = p.posY, posZ = p.posZ, rotX = 0, rotY = 180, rotZ = 180,
+			scaleX = GROUND_RES_CARD_SCALE, scaleY = 1, scaleZ = GROUND_RES_CARD_SCALE}
 	end
-	bag.destruct()  -- содержимое мешка не поменять на месте: мешок пересоздается
-	return spawnObjectData({data = data})
+	local deck = {Name = "Deck", Nickname = data.Nickname, Locked = true, Hands = false, Transform = transform(),
+		DeckIDs = {}, CustomDeck = {}, ContainedObjects = {}}
+	local ids, n = {}, 0  -- картинка ресурса -> номер CustomDeck
+	for _, res in ipairs(data.ContainedObjects or {}) do
+		local img = res.CustomImage
+		if not ids[img.ImageURL] then
+			n = n + 1
+			ids[img.ImageURL] = GROUND_RES_DECK_ID + n
+			deck.CustomDeck[GROUND_RES_DECK_ID + n] = {FaceURL = img.ImageURL, BackURL = img.ImageSecondaryURL,
+				NumWidth = 1, NumHeight = 1, BackIsHidden = true, UniqueBack = false, Type = 1}
+		end
+		local id = ids[img.ImageURL]
+		table.insert(deck.DeckIDs, id * 100)
+		table.insert(deck.ContainedObjects, {Name = "Card", CardID = id * 100, Hands = false, HideWhenFaceDown = true,
+			Transform = transform(), CustomDeck = {[id] = deck.CustomDeck[id]}})
+	end
+	bag.destruct()
+	local obj = spawnObjectData({data = deck})
+	Wait.condition(function() obj.shuffle() end, function() return not obj.spawning end, 5)
+	return obj
 end
 EXCAVATION_MARKER_SCALE = 0.2083  -- размер маркера раскопок (был 0.25 и растянут по высоте до 0.4)
 EXCAVATION_MARKER_IMAGE = "https://steamusercontent-a.akamaihd.net/ugc/14334237474247455428/F9A4347AECD8175C366B58F4114D641FF3AB57CE/"  -- с толстым черным контуром (8 px): не сливается с городом
@@ -1872,19 +1891,12 @@ function onObjectLeaveContainer(container, obj)  -- предмет достал�
 	markCityTile(obj)
 	if container.type == "Deck" then scheduleDeckCheck() end
 end
-GROUND_RES_BAG = "Подземные ресурсы"
 INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
 EXCAVATION_MARKER = "Маркер раскопок"  -- описание маркера раскопок
 EXCAVATION_BAG = "Маркеры раскопок"    -- имя его бесконечного мешка
 function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
 	if obj.getDescription() == EXCAVATION_MARKER then  -- маркер раскопок: только обратно в свой мешок
 		return container.getName() == EXCAVATION_BAG
-	end
-	if container.getName() == GROUND_RES_BAG and not obj.is_face_down then  -- жетон ресурса кладут лицом вверх
-		local rot = obj.getRotation()
-		obj.setRotation({0, rot.y, 180})  -- сначала рубашкой "?" вверх: так он и хранится, и потом достается
-		Wait.frames(function() if obj ~= nil and not obj.isDestroyed() then container.putObject(obj) end end, 1)
-		return false
 	end
 	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
 	local template = (container.getData().ContainedObjects or {})[1]

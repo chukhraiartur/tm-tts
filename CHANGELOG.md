@@ -73,18 +73,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Otherwise the remaining cards go to the neighbour. The last card joins the hand by itself, the draft zones are removed
   and the buying phase starts. The chat shows who is ready (`N/M`) and the current round. The on-screen tip now says
   where to put the card (the zone *below* the hand, not above).
-- **Smaller underground resource tokens.** When Underworld is set up, all tokens in the «Подземные ресурсы» bag are
-  scaled to 80% of their size (0.5 → 0.4, `GROUND_RES_SIZE` and `shrinkGroundResources` in Global). Their thickness is
-  cut from 0.2 to 0.05 (`GROUND_RES_THICKNESS`), so they are about as thin as the excavation markers. They are also
-  stackable now: identical tokens form a stack like bacteria tokens (TTS only stacks identical objects).
+- **Underground resource tokens are cards.** When Underworld is set up, the «Подземные ресурсы» bag is turned into a
+  shuffled, face-down deck in the same place (`groundResourcesDeck` in Global). Each token becomes a square card with
+  the same resource image on the front and the «?» image on the back, 0.8 × 0.8 like the tokens scaled to 80%
+  (`GROUND_RES_CARD_SCALE`), and thinner than a token. Why cards: TTS only stacks identical tokens, so different
+  resource tokens never formed a stack, while cards of any kind form a deck. A deck also has one side for all its
+  cards, so a card put back resource side up joins the deck «?» side up, and every card drawn (by dragging or with a
+  number key) comes out «?» side up. The cards can't be taken into a hand. This replaces the earlier attempts:
+  smaller and thinner tiles, stackable identical tiles, and flipping tiles when they leave or enter the bag (a held
+  tile jumped back into the bag and briefly showed its resource).
 
 ### Fixed
 
-- **Underground resource tokens always come out «?» side up.** A token that was turned resource side up and put back
-  into the «Подземные ресурсы» bag stayed that way and came out showing its resource. Now a token put into the bag
-  resource side up is first turned «?» side up and then put in (`tryObjectEnterContainer` in Global), so every token
-  in the bag is stored face down. Flipping tokens on the way out was tried first, but a held token jumped back into the
-  bag and tokens grabbed with a number key were not flipped.
 - **Underworld excavation markers have a thick black outline.** A marker in a player colour blended into a city of the
   same colour. The marker image is replaced with a copy that has an 8 px black outline (`EXCAVATION_MARKER_IMAGE` in
   Global, uploaded to Steam Cloud). The tint only colours the light parts, so the outline stays black.
