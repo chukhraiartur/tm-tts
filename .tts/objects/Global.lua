@@ -1006,7 +1006,9 @@ function addTiles()  -- добавление специальных тайлов
 	end
 	
 	if configs.underworld then
-		objs.groundRes = takeName(DLCBoxCard.underworld.guid, {name = 'Подземные ресурсы'})
+		objs.groundRes = takeName(DLCBoxCard.underworld.guid, {name = 'Подземные ресурсы', callback_function = function(bag)
+			objs.groundRes = shrinkGroundResources(bag)
+		end})
 		objs.groundRes.setPosition({-8.50, 1.00, -6.50})
 		objs.groundRes.setRotation({0.00, 180.00, 0.00})
 		objs.groundRes.setLock(true)
@@ -1018,6 +1020,16 @@ function addTiles()  -- добавление специальных тайлов
 		objs.excavationBag.setRotation({0.00, 180.00, 0.00})
 		objs.excavationBag.setLock(true)
 	end
+end
+GROUND_RES_SIZE = 0.8  -- жетоны подземных ресурсов: 80% от исходного размера (масштаб 0.5 -> 0.4)
+function shrinkGroundResources(bag)  -- уменьшить жетоны в мешке "Подземные ресурсы"
+	local data = bag.getData()
+	for _, res in ipairs(data.ContainedObjects or {}) do
+		local t = res.Transform
+		t.scaleX, t.scaleY, t.scaleZ = t.scaleX * GROUND_RES_SIZE, t.scaleY * GROUND_RES_SIZE, t.scaleZ * GROUND_RES_SIZE
+	end
+	bag.destruct()  -- содержимое мешка не поменять на месте: мешок пересоздается
+	return spawnObjectData({data = data})
 end
 EXCAVATION_MARKER_SCALE = 0.2083  -- размер маркера раскопок (был 0.25 и растянут по высоте до 0.4)
 EXCAVATION_MARKER_IMAGE = "https://steamusercontent-a.akamaihd.net/ugc/14334237474247455428/F9A4347AECD8175C366B58F4114D641FF3AB57CE/"  -- с толстым черным контуром (8 px): не сливается с городом

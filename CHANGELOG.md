@@ -73,6 +73,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Otherwise the remaining cards go to the neighbour. The last card joins the hand by itself, the draft zones are removed
   and the buying phase starts. The chat shows who is ready (`N/M`) and the current round. The on-screen tip now says
   where to put the card (the zone *below* the hand, not above).
+- **Smaller underground resource tokens.** When Underworld is set up, all tokens in the «Подземные ресурсы» bag are
+  scaled to 80% of their size (0.5 → 0.4, `GROUND_RES_SIZE` and `shrinkGroundResources` in Global).
 
 ### Fixed
 
