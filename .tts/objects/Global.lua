@@ -2016,11 +2016,11 @@ end
 function dropExcavationMarker(obj)  -- маркер раскопок отпустили: в мешок, если над ним, иначе в центр гекса без поворота
 	if obj == nil or obj.isDestroyed() then return end
 	local pos = obj.getPosition()
-	for _, bag in ipairs(getObjects()) do  -- над мешком: убрать в него (не всегда срабатывает само, мешок плоский)
+	for _, bag in ipairs(getObjects()) do  -- над мешком: вернуть в него (само не срабатывает, мешок плоский)
 		if bag.getName() == EXCAVATION_BAG then
 			local b = bag.getBounds()
-			if math.abs(pos.x - b.center.x) <= b.size.x / 2 and math.abs(pos.z - b.center.z) <= b.size.z / 2 then
-				bag.putObject(obj)
+			if math.abs(pos.x - b.center.x) <= b.size.x / 2 + 0.3 and math.abs(pos.z - b.center.z) <= b.size.z / 2 + 0.3 then
+				obj.destruct()  -- мешок бесконечный: вернуть = убрать со стола (putObject с ним не работает)
 				return
 			end
 		end
