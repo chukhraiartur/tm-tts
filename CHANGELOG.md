@@ -144,6 +144,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Mars Frontier Alliance and Mind Set Mars, and 2 preludes. Without Colonies: 3 projects, the corporations Collegium
   Copernicus and Adhai, and 2 preludes. Without Venus: 6 projects, the corporations Ambient and Robin Haulings, and
   4 preludes.
+- **Underworld cards that need another expansion.** The same `CONDITIONAL_CARDS` rule now covers the Underworld decks,
+  following the `compatibility` field of the terraforming-mars card manifest. Without Venus: the projects Soil Export
+  and Public Spaceline, the corporation Voltagon and the prelude Cloud Vortex Outpost. Without Colonies: the
+  corporation Hecate Speditions and the preludes Free Trade Port, Ganymede Trading Company and Prospecting. Without
+  Turmoil: the prelude Election Sponsorship. Without Pathfinders: Public Spaceline. Ares Media stays (it needs nothing
+  else); Acidizing and Exploitation of Venus are not in this version of the cards.
 - **Turmoil card text** (new sheets in Steam Cloud, set in the save). Utopia Invest: the missing 40 M€ icon, text and a
   typo. Pristar: 53 M€, −2 TR, the effect gives 6 M€ once. Mons Insurance: translated and completed. All 12 projects
   with a party requirement now say «2 ваших делегатов», as in the English original.

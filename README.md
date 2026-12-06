@@ -8,6 +8,8 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Fixed:** Underworld corporations, preludes and projects that need Venus, Colonies, Turmoil or Pathfinders are
+  dealt only when that expansion is in the game.
 - **Changed:** a stack of tokens (microbes, animals, data, science, floaters, action markers, ...) dropped on its own
   bag goes back into it; every infinite bag accepts only its own token.
 - **Changed:** underground resource tokens are small cards in their bag: any of them stack like cards, they always come
