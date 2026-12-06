@@ -73,17 +73,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Otherwise the remaining cards go to the neighbour. The last card joins the hand by itself, the draft zones are removed
   and the buying phase starts. The chat shows who is ready (`N/M`) and the current round. The on-screen tip now says
   where to put the card (the zone *below* the hand, not above).
-- **Underground resource tokens are cards.** When Underworld is set up, the «Подземные ресурсы» bag is turned into a
-  shuffled, face-down deck in the same place (`groundResourcesDeck` in Global). Each token becomes a square card with
-  the same resource image on the front and the «?» image on the back, 0.8 × 0.8 like the tokens scaled to 80%
-  (`GROUND_RES_CARD_SCALE`), and thinner than a token. Why cards: TTS only stacks identical tokens, so different
-  resource tokens never formed a stack, while cards of any kind form a deck. A deck also has one side for all its
-  cards, so a card put back resource side up joins the deck «?» side up, and every card drawn (by dragging or with a
-  number key) comes out «?» side up. The cards can't be taken into a hand. The deck is not locked, because a locked
-  deck accepts no cards. TTS only joins cards dropped almost exactly on top of each other, so a resource card or stack
-  dropped within 0.7 of another one is added to it by the script (`stackGroundRes`, `GROUND_RES_STACK_RADIUS`). This replaces the earlier attempts:
-  smaller and thinner tiles, stackable identical tiles, and flipping tiles when they leave or enter the bag (a held
-  tile jumped back into the bag and briefly showed its resource).
+- **Underground resource tokens are cards in their bag.** When Underworld is set up, every token in the locked
+  «Подземные ресурсы» bag is replaced with a square card (`groundResourcesCards` in Global): the same resource image on
+  the front, the «?» image on the back, 0.8 × 0.8 like the tokens scaled to 80% (`GROUND_RES_CARD_SCALE`), thinner
+  than a token, stored «?» side up. Why cards: TTS only stacks identical tokens, so different resource tokens never
+  formed a stack, while cards of any kind do. The bag stays, so it does not move and draws at random. Rules for the
+  bag: it accepts only resource cards; a card put in resource side up is first turned «?» side up (the bag remembers
+  each card's side), and the bag is shuffled after a card goes in. The players' own stacks are never shuffled. TTS
+  only joins cards dropped almost exactly on top of each other, so a resource card or stack dropped within 0.7 of
+  another one (where it was released or where it landed) joins it (`stackGroundRes`, `GROUND_RES_STACK_RADIUS`; card
+  to card with `group`, because `putObject` only works with a deck). The cards can't be taken into a hand. This
+  replaces the earlier attempts: smaller and thinner tiles, stackable identical tiles, flipping tiles when they left
+  the bag (a held tile jumped back and briefly showed its resource), and a card deck instead of the bag (it did not
+  shuffle returned cards and could be moved).
 
 ### Fixed
 

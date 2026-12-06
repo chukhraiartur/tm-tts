@@ -1007,7 +1007,7 @@ function addTiles()  -- добавление специальных тайлов
 	
 	if configs.underworld then
 		objs.groundRes = takeName(DLCBoxCard.underworld.guid, {name = 'Подземные ресурсы', callback_function = function(bag)
-			objs.groundRes = groundResourcesDeck(bag)
+			objs.groundRes = groundResourcesCards(bag)
 		end})
 		objs.groundRes.setPosition({-8.50, 1.00, -6.50})
 		objs.groundRes.setRotation({0.00, 180.00, 0.00})
@@ -1023,35 +1023,27 @@ function addTiles()  -- добавление специальных тайлов
 end
 GROUND_RES_CARD_SCALE = 0.2612  -- карта 0.8 x 0.8, как прежний уменьшенный жетон (замерено в TTS)
 GROUND_RES_DECK_ID = 7700       -- номера CustomDeck карт ресурсов: не пересекаются с колодами мода
-function groundResourcesDeck(bag)  -- жетоны из мешка "Подземные ресурсы" -> колода карт рубашкой "?" вверх
-	-- разные жетоны в стопку не складываются (TTS стакает только одинаковые), карты в колоду - складываются;
-	-- у колоды одна сторона на все карты: положенная ресурсом вверх карта уходит в нее рубашкой вверх
+function groundResourcesCards(bag)  -- жетоны в мешке "Подземные ресурсы" -> карты рубашкой "?" вверх
+	-- разные жетоны в стопку не складываются (TTS стакает только одинаковые), а карты складываются в стопку любые;
+	-- мешок остается: закреплен и сам перемешивает
 	local data = bag.getData()
-	local p = data.Transform
-	local function transform()
-		return {posX = p.posX, posY = p.posY, posZ = p.posZ, rotX = 0, rotY = 180, rotZ = 180,
-			scaleX = GROUND_RES_CARD_SCALE, scaleY = 1, scaleZ = GROUND_RES_CARD_SCALE}
-	end
-	local deck = {Name = "Deck", Nickname = data.Nickname, Locked = false, Hands = false, Transform = transform(),  -- закрепленная колода не принимает карты
-		DeckIDs = {}, CustomDeck = {}, ContainedObjects = {}}
-	local ids, n = {}, 0  -- картинка ресурса -> номер CustomDeck
+	local ids, n, cards = {}, 0, {}  -- картинка ресурса -> номер CustomDeck
 	for _, res in ipairs(data.ContainedObjects or {}) do
-		local img = res.CustomImage
+		local img, p = res.CustomImage, res.Transform
 		if not ids[img.ImageURL] then
 			n = n + 1
 			ids[img.ImageURL] = GROUND_RES_DECK_ID + n
-			deck.CustomDeck[GROUND_RES_DECK_ID + n] = {FaceURL = img.ImageURL, BackURL = img.ImageSecondaryURL,
-				NumWidth = 1, NumHeight = 1, BackIsHidden = true, UniqueBack = false, Type = 1}
 		end
 		local id = ids[img.ImageURL]
-		table.insert(deck.DeckIDs, id * 100)
-		table.insert(deck.ContainedObjects, {Name = "Card", CardID = id * 100, Hands = false, HideWhenFaceDown = true,
-			Transform = transform(), CustomDeck = {[id] = deck.CustomDeck[id]}})
+		table.insert(cards, {Name = "Card", CardID = id * 100, Hands = false, HideWhenFaceDown = true,
+			Transform = {posX = p.posX, posY = p.posY, posZ = p.posZ, rotX = 0, rotY = 180, rotZ = 180,
+				scaleX = GROUND_RES_CARD_SCALE, scaleY = 1, scaleZ = GROUND_RES_CARD_SCALE},
+			CustomDeck = {[id] = {FaceURL = img.ImageURL, BackURL = img.ImageSecondaryURL,
+				NumWidth = 1, NumHeight = 1, BackIsHidden = true, UniqueBack = false, Type = 1}}})
 	end
-	bag.destruct()
-	local obj = spawnObjectData({data = deck})
-	Wait.condition(function() obj.shuffle() end, function() return not obj.spawning end, 5)
-	return obj
+	data.ContainedObjects = cards
+	bag.destruct()  -- содержимое мешка не поменять на месте: мешок пересоздается
+	return spawnObjectData({data = data})
 end
 function isGroundRes(obj)  -- карта или стопка карт подземных ресурсов
 	if obj == nil or (obj.type ~= "Card" and obj.type ~= "Deck") then return false end
@@ -1059,19 +1051,31 @@ function isGroundRes(obj)  -- карта или стопка карт подзе
 	local id = obj.type == "Card" and data.CardID or (data.DeckIDs or {})[1]
 	return id ~= nil and math.floor(id / 100) > GROUND_RES_DECK_ID and math.floor(id / 100) < GROUND_RES_DECK_ID + 100
 end
+GROUND_RES_BAG = "Подземные ресурсы"  -- мешок, откуда берут карты ресурсов
+function onObjectEnterContainer(container, obj)  -- карту вернули в мешок: перемешать
+	if container.getName() == GROUND_RES_BAG and container.type == "Bag" then
+		Wait.time(function() if container ~= nil and not container.isDestroyed() then container.shuffle() end end, 0.3)
+	end
+end
 GROUND_RES_STACK_RADIUS = 0.7  -- карта 0.8: отпущенная почти вплотную к стопке добавляется в нее
-function stackGroundRes(obj)  -- TTS складывает карты, только если попасть точно в центр: помогаем
+function stackGroundRes(obj, dropPos)  -- TTS складывает карты, только если попасть точно в центр: помогаем
 	if obj == nil or obj.isDestroyed() then return end  -- уже вошла в стопку сама
 	local pos = obj.getPosition()
+	dropPos = dropPos or pos  -- где отпустили: с края высокой колоды карта соскальзывает дальше
 	local best, bestDist = nil, GROUND_RES_STACK_RADIUS
 	for _, o in ipairs(getObjects()) do
 		if o ~= obj and (o.type == "Card" or o.type == "Deck") and o.held_by_color == nil then
 			local p = o.getPosition()
-			local d = math.sqrt((p.x - pos.x)^2 + (p.z - pos.z)^2)
+			local d = math.min(math.sqrt((p.x - pos.x)^2 + (p.z - pos.z)^2), math.sqrt((p.x - dropPos.x)^2 + (p.z - dropPos.z)^2))
 			if d < bestDist and isGroundRes(o) then best, bestDist = o, d end
 		end
 	end
-	if best then best.putObject(obj) end
+	if best == nil then return end
+	if best.type == "Deck" then
+		best.putObject(obj)  -- в стопку
+	else
+		group({best, obj})  -- карта к карте: putObject с картой не работает, group - как клавиша G
+	end
 end
 EXCAVATION_MARKER_SCALE = 0.2083  -- размер маркера раскопок (был 0.25 и растянут по высоте до 0.4)
 EXCAVATION_MARKER_IMAGE = "https://steamusercontent-a.akamaihd.net/ugc/14334237474247455428/F9A4347AECD8175C366B58F4114D641FF3AB57CE/"  -- с толстым черным контуром (8 px): не сливается с городом
@@ -1918,6 +1922,15 @@ function tryObjectEnterContainer(container, obj)  -- бесконечный ме
 	if obj.getDescription() == EXCAVATION_MARKER then  -- маркер раскопок: только обратно в свой мешок
 		return container.getName() == EXCAVATION_BAG
 	end
+	if container.getName() == GROUND_RES_BAG and container.type == "Bag" then  -- мешок карт ресурсов
+		if not isGroundRes(obj) then return false end  -- чужое не принимает
+		if not obj.is_face_down then  -- мешок помнит сторону: класть только рубашкой "?" вверх
+			local rot = obj.getRotation()
+			obj.setRotation({0, rot.y, 180})
+			Wait.frames(function() if obj ~= nil and not obj.isDestroyed() then container.putObject(obj) end end, 1)
+			return false
+		end
+	end
 	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
 	local template = (container.getData().ContainedObjects or {})[1]
 	if template and obj.getData().Name == template.Name and obj.getDescription() == (template.Description or "") then
@@ -2069,7 +2082,9 @@ function onObjectDrop(player_color, obj)  -- отметку порога пер�
 		Wait.frames(function() dropExcavationMarker(obj) end, 2)  -- сначала TTS мог сам положить его в мешок
 	end
 	if isGroundRes(obj) then
-		Wait.time(function() stackGroundRes(obj) end, 0.3)  -- дать карте упасть и TTS сложить ее самому
+		local dropPos = obj.getPosition()
+		local function stack() stackGroundRes(obj, dropPos) end  -- когда карта уляжется (TTS мог сложить ее сам)
+		Wait.condition(stack, function() return obj == nil or obj.isDestroyed() or obj.resting end, 3, stack)
 	end
 end
 function dropExcavationMarker(obj)  -- маркер раскопок отпустили: в мешок, если над ним, иначе в центр гекса без поворота
