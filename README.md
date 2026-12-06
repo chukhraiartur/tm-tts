@@ -8,6 +8,7 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Changed:** identical underground resource tokens stack like bacteria tokens.
 - **Fixed:** underground resource tokens always come out of their bag «?» side up.
 - **Changed:** underground resource tokens are 20% smaller and as thin as the excavation markers.
 - **Fixed:** Underworld excavation markers have a thick black outline and no longer blend into cities.
@@ -222,7 +223,6 @@ Notes:
 
 ## Future improvements
 
-- **Underworld components.** Underground resource tokens stack like other tokens.
 - **Fix the `!поле` board scoring command.** It reads tiles from scripting zone `f83d45`, which floats about 20 units
   above the table, so it most likely finds nothing. The old city counter failed for the same reason.
 - **Check the Mars-surface counter on Tharsis.** The Mars disc centre and radius were calibrated on the Hellas/Elysium

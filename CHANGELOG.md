@@ -75,7 +75,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   where to put the card (the zone *below* the hand, not above).
 - **Smaller underground resource tokens.** When Underworld is set up, all tokens in the «Подземные ресурсы» bag are
   scaled to 80% of their size (0.5 → 0.4, `GROUND_RES_SIZE` and `shrinkGroundResources` in Global). Their thickness is
-  cut from 0.2 to 0.05 (`GROUND_RES_THICKNESS`), so they are about as thin as the excavation markers.
+  cut from 0.2 to 0.05 (`GROUND_RES_THICKNESS`), so they are about as thin as the excavation markers. They are also
+  stackable now: identical tokens form a stack like bacteria tokens (TTS only stacks identical objects).
 
 ### Fixed
 
