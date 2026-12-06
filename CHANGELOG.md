@@ -5,74 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-
-- **Ares ocean stack automation.** Picking up the «Эрозия» tile places both erosion tiles on Mars: a random space, or if
-  it is taken, the next free one left to right and top to bottom for the first erosion, right to left and bottom to
-  top for the second. If the temperature is already -4 °C or higher, the erosions are placed on their severe
-  side.
-- **Ares severe hazards follow the threshold markers.** The thresholds are read from where the «Усиление эрозии» and
-  «Усиление пылевых бурь» markers lie on the temperature and oxygen tracks (default -4 °C and 5%; cards can move them).
-  When the temperature or oxygen reaches its marker, or a marker is moved onto the current value, the erosions or dust
-  storms on Mars flip to their severe side. Nothing happens if there are none, and the chat says how many were flipped. Picking up the «Пылевые бури» tile removes all dust storms from Mars except those with a player marker on top
-  (protected by a card) and gives the player 1 TR.
-  Both are logged in chat, and the special tile is removed after use.
-- **Random expansions** (new setup option «РАНДОМ ДОПОВ»). Turning it on rolls Corporate Era, Venus, Colonies, Turmoil,
-  Pathfinders and Ares independently (50% each, like a die roll: any combination is possible). If Venus is rolled,
-  «Обязат. Венера» is rolled too (50%). Without Venus it is always off. The result is shown as checkmarks and in chat.
-  While the option is on, these options are greyed out and can't be clicked. Turning it off clears them and
-  makes them clickable again. The
-  option label is drawn on the settings tile image (`assets/settings-tile.png`).
-- **Snap points for colony slots.** Every slot of the colony row gets a global snap point (`Global.setSnapPoints`),
-  so colonies placed by hand snap into place. This works in both the normal and the custom start.
-- **Clear game-over screen.** When the final production phase ends the game, the on-screen tip (and the chat) shows
-  «ИГРА ОКОНЧЕНА» with a summary built from the game's settings:
-  - why the game ended: temperature, oxygen and oceans maxed. With Venus Next it says whether Venus was required
-    («Обязат. Венера») or not;
-  - what the rules skip in the last generation, listing only what applies: colony trade fleets and tracks (Colonies),
-    government support, the Turmoil phase with its −1 TR, global event and new chairman (Turmoil);
-  - the final plant-to-greenery conversion in turn order;
-  - what to score: TR, milestones, awards, greeneries, cities, cards, plus corruption with Underworld.
-
-  The ready panel is hidden so nobody presses «Готов» waiting for a phase that will not come. The state (`STEP = 6`)
-  is restored when such a save is loaded.
-
-- **Random board.** The «ПОЛЕ» setup option now cycles База → Эллада → Элизий → **Рандом**. With «Рандом», `mapSelect()`
-  in Global picks one of the three boards at random when the game starts and announces it in chat.
-- **Alternating turn order** (new setup option «ЧЕРЕДОВ. ХОДА», off by default). With the option off, turns always pass
-  clockwise, as before. With it on, the action phase goes clockwise (←) in even generations and counter-clockwise (→)
-  in odd ones, like the draft, so no player always depends on the same neighbour. It uses TTS's built-in
-  `Turns.reverse_order`, set at the start of each action phase. The direction is announced in chat. The option label and
-  checkbox are drawn on a new settings tile image in the same style as the other options
-  ([assets/settings-tile.png](assets/settings-tile.png), uploaded to Steam Cloud and set on tile `86fef0` in the save).
-- **Venus track bonuses.** When a player raises Venus to 8%, they get a project card (dealt into the small hand, like
-  any card drawn from the deck). At 16% they get one extra TR. This works for the `+` button on the Venus board
-  and for the «Очистка воздуха» standard project: both now go through one function, `raiseVenus`, in the
-  «Стандартные проекты» script (`f802b0`), which redirects the board's `+` button to itself. A Venus raise from
-  government support gives no bonus, as in the rules.
-- **Venus standard project** «Очистка воздуха» (15 M€). The Venus board now has a button on its standard project, like
-  the standard projects on the Mars board: after confirmation it takes 15 M€, raises Venus by one step (2%) and gives
-  the player 1 TR. It is disabled at 30%. The button is created from the «Стандартные проекты» script (`f802b0`)
-  when the Venus board is taken out of its bag during setup, or on load if a Venus game is already running.
+## 2026-12-06 — Workshop update
 
 ### Changed
 
-- **Ares erosions and dust storms are triggered by the ocean count.** The special tile stack on the ocean bag looked
-  messy and its oceans gave no TR (TR is given when an ocean leaves the bag). The stack is gone: all oceans stay in the
-  bag, and the bag counts them. Taking the 3rd ocean places the erosions, taking the 6th removes unprotected dust storms
-  and gives that player 1 TR. A government ocean triggers them too, without TR. Both events fire once (kept in the
-  save) and are logged in chat.
-- **TR recalculation is always on.** The «ПЕРЕРАСЧЕТ РТ» setup option is now greyed out and locked on, because the
-  Turmoil rules require it. Without Turmoil it is not used.
-- **Draft** (setup option «Драфт»). The old draft passed cards automatically as soon as every player had exactly the
-  expected number of cards in the hidden draft zone. It gave no feedback and hung silently on any mistake. Now, during
-  the draft only, every player sees their own «Готов передать карты» button on the right side of the screen. The text is red while the
-  player is not ready and turns green after a click. The button also shows the direction (← clockwise in even generations,
-  → counter-clockwise in odd ones). When all players are ready, the script checks the cards: the right number in the
-  draft zone, the rest in the hand, nothing held. If something is wrong, it tells the player and resets their button.
-  Otherwise the remaining cards go to the neighbour. The last card joins the hand by itself, the draft zones are removed
-  and the buying phase starts. The chat shows who is ready (`N/M`) and the current round. The on-screen tip now says
-  where to put the card (the zone *below* the hand, not above).
 - **Underground resource tokens are cards in their bag.** When Underworld is set up, every token in the locked
   «Подземные ресурсы» bag is replaced with a square card (`groundResourcesCards` in Global): the same resource image on
   the front, the «?» image on the back, 0.8 × 0.8 like the tokens scaled to 80% (`GROUND_RES_CARD_SCALE`), thinner
@@ -113,6 +49,88 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Underworld excavation markers lie flat.** The marker template in the «Маркеры раскопок» bag had «stand up» turned
   on, so every marker stood upright and its player colour was hard to see from above. When Underworld is set up, the
   bag is respawned with that flag off (`flatExcavationMarkers` in Global), so markers lie flat on the board.
+- **Underworld cards that need another expansion.** The same `CONDITIONAL_CARDS` rule now covers the Underworld decks,
+  following the `compatibility` field of the terraforming-mars card manifest. Without Venus: the projects Soil Export
+  and Public Spaceline, the corporation Voltagon and the prelude Cloud Vortex Outpost. Without Colonies: the
+  corporation Hecate Speditions and the preludes Free Trade Port, Ganymede Trading Company and Prospecting. Without
+  Turmoil: the prelude Election Sponsorship. Without Pathfinders: Public Spaceline. Ares Media stays (it needs nothing
+  else); Acidizing and Exploitation of Venus are not in this version of the cards.
+- **«Саботаж серверов» card text** (new project sheet in Steam Cloud, set in the save). The English rule text was
+  printed under the Russian one. It is erased, and the Russian text is redrawn to match the English text on this
+  version of the card: remove 2 data from any player's card, unclaimed underground resources go back to the pile.
+
+## 2026-11-21 — Workshop release (3843503851)
+
+### Added
+
+- **Ares ocean stack automation.** Picking up the «Эрозия» tile places both erosion tiles on Mars: a random space, or if
+  it is taken, the next free one left to right and top to bottom for the first erosion, right to left and bottom to
+  top for the second. If the temperature is already -4 °C or higher, the erosions are placed on their severe
+  side.
+- **Ares severe hazards follow the threshold markers.** The thresholds are read from where the «Усиление эрозии» and
+  «Усиление пылевых бурь» markers lie on the temperature and oxygen tracks (default -4 °C and 5%; cards can move them).
+  When the temperature or oxygen reaches its marker, or a marker is moved onto the current value, the erosions or dust
+  storms on Mars flip to their severe side. Nothing happens if there are none, and the chat says how many were flipped. Picking up the «Пылевые бури» tile removes all dust storms from Mars except those with a player marker on top
+  (protected by a card) and gives the player 1 TR.
+  Both are logged in chat, and the special tile is removed after use.
+- **Random expansions** (new setup option «РАНДОМ ДОПОВ»). Turning it on rolls Corporate Era, Venus, Colonies, Turmoil,
+  Pathfinders and Ares independently (50% each, like a die roll: any combination is possible). If Venus is rolled,
+  «Обязат. Венера» is rolled too (50%). Without Venus it is always off. The result is shown as checkmarks and in chat.
+  While the option is on, these options are greyed out and can't be clicked. Turning it off clears them and
+  makes them clickable again. The
+  option label is drawn on the settings tile image (`assets/settings-tile.png`).
+- **Snap points for colony slots.** Every slot of the colony row gets a global snap point (`Global.setSnapPoints`),
+  so colonies placed by hand snap into place. This works in both the normal and the custom start.
+- **Clear game-over screen.** When the final production phase ends the game, the on-screen tip (and the chat) shows
+  «ИГРА ОКОНЧЕНА» with a summary built from the game's settings:
+  - why the game ended: temperature, oxygen and oceans maxed. With Venus Next it says whether Venus was required
+    («Обязат. Венера») or not;
+  - what the rules skip in the last generation, listing only what applies: colony trade fleets and tracks (Colonies),
+    government support, the Turmoil phase with its −1 TR, global event and new chairman (Turmoil);
+  - the final plant-to-greenery conversion in turn order;
+  - what to score: TR, milestones, awards, greeneries, cities, cards, plus corruption with Underworld.
+
+  The ready panel is hidden so nobody presses «Готов» waiting for a phase that will not come. The state (`STEP = 6`)
+  is restored when such a save is loaded.
+- **Random board.** The «ПОЛЕ» setup option now cycles База → Эллада → Элизий → **Рандом**. With «Рандом», `mapSelect()`
+  in Global picks one of the three boards at random when the game starts and announces it in chat.
+- **Alternating turn order** (new setup option «ЧЕРЕДОВ. ХОДА», off by default). With the option off, turns always pass
+  clockwise, as before. With it on, the action phase goes clockwise (←) in even generations and counter-clockwise (→)
+  in odd ones, like the draft, so no player always depends on the same neighbour. It uses TTS's built-in
+  `Turns.reverse_order`, set at the start of each action phase. The direction is announced in chat. The option label and
+  checkbox are drawn on a new settings tile image in the same style as the other options
+  ([assets/settings-tile.png](assets/settings-tile.png), uploaded to Steam Cloud and set on tile `86fef0` in the save).
+- **Venus track bonuses.** When a player raises Venus to 8%, they get a project card (dealt into the small hand, like
+  any card drawn from the deck). At 16% they get one extra TR. This works for the `+` button on the Venus board
+  and for the «Очистка воздуха» standard project: both now go through one function, `raiseVenus`, in the
+  «Стандартные проекты» script (`f802b0`), which redirects the board's `+` button to itself. A Venus raise from
+  government support gives no bonus, as in the rules.
+- **Venus standard project** «Очистка воздуха» (15 M€). The Venus board now has a button on its standard project, like
+  the standard projects on the Mars board: after confirmation it takes 15 M€, raises Venus by one step (2%) and gives
+  the player 1 TR. It is disabled at 30%. The button is created from the «Стандартные проекты» script (`f802b0`)
+  when the Venus board is taken out of its bag during setup, or on load if a Venus game is already running.
+
+### Changed
+
+- **Ares erosions and dust storms are triggered by the ocean count.** The special tile stack on the ocean bag looked
+  messy and its oceans gave no TR (TR is given when an ocean leaves the bag). The stack is gone: all oceans stay in the
+  bag, and the bag counts them. Taking the 3rd ocean places the erosions, taking the 6th removes unprotected dust storms
+  and gives that player 1 TR. A government ocean triggers them too, without TR. Both events fire once (kept in the
+  save) and are logged in chat.
+- **TR recalculation is always on.** The «ПЕРЕРАСЧЕТ РТ» setup option is now greyed out and locked on, because the
+  Turmoil rules require it. Without Turmoil it is not used.
+- **Draft** (setup option «Драфт»). The old draft passed cards automatically as soon as every player had exactly the
+  expected number of cards in the hidden draft zone. It gave no feedback and hung silently on any mistake. Now, during
+  the draft only, every player sees their own «Готов передать карты» button on the right side of the screen. The text is red while the
+  player is not ready and turns green after a click. The button also shows the direction (← clockwise in even generations,
+  → counter-clockwise in odd ones). When all players are ready, the script checks the cards: the right number in the
+  draft zone, the rest in the hand, nothing held. If something is wrong, it tells the player and resets their button.
+  Otherwise the remaining cards go to the neighbour. The last card joins the hand by itself, the draft zones are removed
+  and the buying phase starts. The chat shows who is ready (`N/M`) and the current round. The on-screen tip now says
+  where to put the card (the zone *below* the hand, not above).
+
+### Fixed
+
 - **Ares ocean stack still out of order, special tiles deleted.** The oceans dropped onto the ocean bag were taken back
   into it, so the two special tiles ended up on top. While the stack is built, the ocean bag now accepts nothing, and
   it never accepts the Ares special tiles. The special tiles are no longer deleted after use: they stay where the
@@ -144,12 +162,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Mars Frontier Alliance and Mind Set Mars, and 2 preludes. Without Colonies: 3 projects, the corporations Collegium
   Copernicus and Adhai, and 2 preludes. Without Venus: 6 projects, the corporations Ambient and Robin Haulings, and
   4 preludes.
-- **Underworld cards that need another expansion.** The same `CONDITIONAL_CARDS` rule now covers the Underworld decks,
-  following the `compatibility` field of the terraforming-mars card manifest. Without Venus: the projects Soil Export
-  and Public Spaceline, the corporation Voltagon and the prelude Cloud Vortex Outpost. Without Colonies: the
-  corporation Hecate Speditions and the preludes Free Trade Port, Ganymede Trading Company and Prospecting. Without
-  Turmoil: the prelude Election Sponsorship. Without Pathfinders: Public Spaceline. Ares Media stays (it needs nothing
-  else); Acidizing and Exploitation of Venus are not in this version of the cards.
 - **Turmoil card text** (new sheets in Steam Cloud, set in the save). Utopia Invest: the missing 40 M€ icon, text and a
   typo. Pristar: 53 M€, −2 TR, the effect gives 6 M€ once. Mons Insurance: translated and completed. All 12 projects
   with a party requirement now say «2 ваших делегатов», as in the English original.
