@@ -1011,11 +1011,21 @@ function addTiles()  -- добавление специальных тайлов
 		objs.groundRes.setRotation({0.00, 180.00, 0.00})
 		objs.groundRes.setLock(true)
 		
-		objs.excavationBag = takeName(DLCBoxCard.underworld.guid, {name = 'Маркеры раскопок'})
+		objs.excavationBag = takeName(DLCBoxCard.underworld.guid, {name = 'Маркеры раскопок', callback_function = function(bag)
+			objs.excavationBag = flatExcavationMarkers(bag)
+		end})
 		objs.excavationBag.setPosition({-9.00, 1.00, -4.50})
 		objs.excavationBag.setRotation({0.00, 180.00, 0.00})
 		objs.excavationBag.setLock(true)
 	end
+end
+function flatExcavationMarkers(bag)  -- маркер раскопок ложится плашмя, а не встает: цвет игрока виден сверху
+	local data = bag.getData()
+	local marker = (data.ContainedObjects or {})[1]  -- образец в бесконечном мешке
+	if not marker or not marker.CustomImage.CustomToken.StandUp then return bag end
+	marker.CustomImage.CustomToken.StandUp = false
+	bag.destruct()  -- образец в мешке не поменять на месте: мешок пересоздается с исправленным образцом
+	return spawnObjectData({data = data})
 end
 function eventMove()  -- перемещение карт событий
 	hitList = Physics.cast({

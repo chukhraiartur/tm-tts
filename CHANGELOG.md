@@ -76,6 +76,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Underworld excavation markers lie flat.** The marker template in the «Маркеры раскопок» bag had «stand up» turned
+  on, so every marker stood upright and its player colour was hard to see from above. When Underworld is set up, the
+  bag is respawned with that flag off (`flatExcavationMarkers` in Global), so markers lie flat on the board.
 - **Ares ocean stack still out of order, special tiles deleted.** The oceans dropped onto the ocean bag were taken back
   into it, so the two special tiles ended up on top. While the stack is built, the ocean bag now accepts nothing, and
   it never accepts the Ares special tiles. The special tiles are no longer deleted after use: they stay where the
