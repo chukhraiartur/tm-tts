@@ -81,8 +81,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **Underground resource tokens always come out «?» side up.** A token that was turned resource side up and put back
-  into the «Подземные ресурсы» bag stayed that way and came out showing its resource. Now every token taken from the
-  bag is flipped «?» side up if needed (`hideGroundResource` in Global).
+  into the «Подземные ресурсы» bag stayed that way and came out showing its resource. Now a token put into the bag
+  resource side up is first turned «?» side up and then put in (`tryObjectEnterContainer` in Global), so every token
+  in the bag is stored face down. Flipping tokens on the way out was tried first, but a held token jumped back into the
+  bag and tokens grabbed with a number key were not flipped.
 - **Underworld excavation markers have a thick black outline.** A marker in a player colour blended into a city of the
   same colour. The marker image is replaced with a copy that has an 8 px black outline (`EXCAVATION_MARKER_IMAGE` in
   Global, uploaded to Steam Cloud). The tint only colours the light parts, so the outline stays black.

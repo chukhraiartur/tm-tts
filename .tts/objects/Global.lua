@@ -1871,21 +1871,20 @@ end
 function onObjectLeaveContainer(container, obj)  -- предмет достали из мешка или колоды
 	markCityTile(obj)
 	if container.type == "Deck" then scheduleDeckCheck() end
-	if container.getName() == GROUND_RES_BAG then  -- жетон подземного ресурса: всегда знаком "?" вверх
-		Wait.condition(function() hideGroundResource(obj) end, function() return obj == nil or not obj.spawning end, 2)
-	end
 end
 GROUND_RES_BAG = "Подземные ресурсы"
-function hideGroundResource(obj)  -- жетон могли вернуть в мешок ресурсом вверх: перевернуть рубашкой "?" вверх
-	if obj == nil or obj.isDestroyed() then return end
-	if not obj.is_face_down then obj.flip() end
-end
 INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
 EXCAVATION_MARKER = "Маркер раскопок"  -- описание маркера раскопок
 EXCAVATION_BAG = "Маркеры раскопок"    -- имя его бесконечного мешка
 function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
 	if obj.getDescription() == EXCAVATION_MARKER then  -- маркер раскопок: только обратно в свой мешок
 		return container.getName() == EXCAVATION_BAG
+	end
+	if container.getName() == GROUND_RES_BAG and not obj.is_face_down then  -- жетон ресурса кладут лицом вверх
+		local rot = obj.getRotation()
+		obj.setRotation({0, rot.y, 180})  -- сначала рубашкой "?" вверх: так он и хранится, и потом достается
+		Wait.frames(function() if obj ~= nil and not obj.isDestroyed() then container.putObject(obj) end end, 1)
+		return false
 	end
 	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
 	local template = (container.getData().ContainedObjects or {})[1]
