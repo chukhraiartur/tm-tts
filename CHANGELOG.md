@@ -76,6 +76,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Underworld excavation markers are smaller and not stretched.** The marker template was scaled 0.25 wide and 0.4
+  high, so a flat marker looked stretched upwards. It is now scaled evenly to 0.2083 (`EXCAVATION_MARKER_SCALE` in
+  Global), a bit smaller than before. Its thickness was 1.0 (made for a standing token), so it looked thick and got
+  thicker when resized with + and -. It is now 0.2, like the other tokens in the mod.
 - **Underworld excavation markers lie flat.** The marker template in the «Маркеры раскопок» bag had «stand up» turned
   on, so every marker stood upright and its player colour was hard to see from above. When Underworld is set up, the
   bag is respawned with that flag off (`flatExcavationMarkers` in Global), so markers lie flat on the board.

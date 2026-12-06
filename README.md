@@ -8,6 +8,7 @@ remaining bugs in small, isolated steps.
 
 ## Latest changes
 
+- **Fixed:** Underworld excavation markers are a bit smaller, thin like other tokens and keep their real proportions.
 - **Fixed:** Underworld excavation markers lie flat instead of standing up, so their colour is visible from above.
 - **Fixed:** when the project deck runs out, the discard pile is reshuffled into a new deck, even in the middle of a deal.
 - **Fixed:** special tiles no longer get lost: they are kept in the «Специальные тайлы» bag, and the city and greenery
@@ -216,7 +217,7 @@ Notes:
 
 ## Future improvements
 
-- **Underworld components.** Smaller excavation markers, markers dropped on their bag go back into it, underground
+- **Underworld components.** Excavation markers dropped on their bag go back into it, underground
   resource tokens always come out of their stack «?» side up, and resource tokens stack like other tokens.
 - **Fix the `!поле` board scoring command.** It reads tiles from scripting zone `f83d45`, which floats about 20 units
   above the table, so it most likely finds nothing. The old city counter failed for the same reason.
