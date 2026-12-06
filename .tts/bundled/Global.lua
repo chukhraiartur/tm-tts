@@ -1025,8 +1025,8 @@ function flatExcavationMarkers(bag)  -- маркер раскопок ложит
 	local marker = (data.ContainedObjects or {})[1]  -- образец в бесконечном мешке
 	if not marker then return bag end
 	local t, token = marker.Transform, marker.CustomImage.CustomToken
-	if not token.StandUp and token.Thickness == 0.2 and t.scaleX == EXCAVATION_MARKER_SCALE and t.scaleZ == EXCAVATION_MARKER_SCALE then return bag end
 	token.StandUp = false
+	marker.Snap = false  -- точки гексов повернули бы маркер на 270: центрирует сам скрипт (dropExcavationMarker)
 	token.Thickness = 0.2  -- как у остальных жетонов мода (было 1.0 для стоячего): тонкий при любом размере
 	t.scaleX, t.scaleY, t.scaleZ = EXCAVATION_MARKER_SCALE, EXCAVATION_MARKER_SCALE, EXCAVATION_MARKER_SCALE  -- одинаково по осям: картинка без искажений
 	bag.destruct()  -- образец в мешке не поменять на месте: мешок пересоздается с исправленным образцом
@@ -1856,7 +1856,12 @@ function onObjectLeaveContainer(container, obj)  -- предмет достал�
 	if container.type == "Deck" then scheduleDeckCheck() end
 end
 INFINITE_TILE_BAGS = {["f38446"] = true, ["e4c505"] = true}  -- бесконечные мешки городов и озеленения
+EXCAVATION_MARKER = "Маркер раскопок"  -- описание маркера раскопок
+EXCAVATION_BAG = "Маркеры раскопок"    -- имя его бесконечного мешка
 function tryObjectEnterContainer(container, obj)  -- бесконечный мешок уничтожает все, что в него положили: пускаем только свои тайлы
+	if obj.getDescription() == EXCAVATION_MARKER then  -- маркер раскопок: только обратно в свой мешок
+		return container.getName() == EXCAVATION_BAG
+	end
 	if not INFINITE_TILE_BAGS[container.getGUID()] then return true end
 	local template = (container.getData().ContainedObjects or {})[1]
 	if template and obj.getData().Name == template.Name and obj.getDescription() == (template.Description or "") then
@@ -2003,6 +2008,30 @@ function onObjectDrop(player_color, obj)  -- отметку порога пер�
 	local name = obj.getName()
 	if configs and configs.ares and (name == ARES_EROSION_MARK or name == ARES_DUST_MARK) then
 		Wait.time(checkAresThresholds, 1)
+	end
+	if obj.getDescription() == EXCAVATION_MARKER then
+		Wait.frames(function() dropExcavationMarker(obj) end, 2)  -- сначала TTS мог сам положить его в мешок
+	end
+end
+function dropExcavationMarker(obj)  -- маркер раскопок отпустили: в мешок, если над ним, иначе в центр гекса без поворота
+	if obj == nil or obj.isDestroyed() then return end
+	local pos = obj.getPosition()
+	for _, bag in ipairs(getObjects()) do  -- над мешком: убрать в него (не всегда срабатывает само, мешок плоский)
+		if bag.getName() == EXCAVATION_BAG then
+			local b = bag.getBounds()
+			if math.abs(pos.x - b.center.x) <= b.size.x / 2 and math.abs(pos.z - b.center.z) <= b.size.z / 2 then
+				bag.putObject(obj)
+				return
+			end
+		end
+	end
+	local best, bestDist = nil, 1.2  -- ближайшая точка привязки (гексы Марса, слоты колоний), не дальше полугекса
+	for _, point in ipairs(Global.getSnapPoints()) do
+		local d = math.sqrt((point.position.x - pos.x)^2 + (point.position.z - pos.z)^2)
+		if d < bestDist then best, bestDist = point, d end
+	end
+	if best then
+		obj.setPositionSmooth({best.position.x, pos.y, best.position.z}, false, true)
 	end
 end
 function hazardProtected(tile)  -- на буре лежит маркер игрока: защищена картой, не убирать

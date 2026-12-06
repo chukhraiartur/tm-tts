@@ -76,6 +76,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Underworld excavation markers keep their rotation and go back into their bag.** The Mars hex snap points turn
+  everything to 270°, so a marker taken at 180° turned a quarter when placed. Markers no longer use snap points:
+  when dropped, Global centres them on the nearest snap point (Mars hex or colony slot) and keeps the rotation they
+  had in hand. A marker dropped over the «Маркеры раскопок» bag always goes back into it (dropping onto the flat bag
+  sometimes failed), and markers can't enter any other bag or deck.
 - **Underworld excavation markers are smaller and not stretched.** The marker template was scaled 0.25 wide and 0.4
   high, so a flat marker looked stretched upwards. It is now scaled evenly to 0.2083 (`EXCAVATION_MARKER_SCALE` in
   Global), a bit smaller than before. Its thickness was 1.0 (made for a standing token), so it looked thick and got
